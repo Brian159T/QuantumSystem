@@ -11,9 +11,11 @@
       "tsconfigPaths": true
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-web-browser"
     ],
     "orientation": "portrait",
+    "scheme": "quantumapp",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {

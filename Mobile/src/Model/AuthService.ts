@@ -28,7 +28,16 @@ async function registro({
   return datos
 }
 
+async function loginConGoogle(credential: string): Promise<AuthResponse> {
+  const response = await http.post(`${AUTH_URL}/google`, { credential })
+  const datos: AuthResponse = response.data.body
+
+  guardarToken(datos.token)
+  return datos
+}
+
 export default {
   login,
   registro,
+  loginConGoogle,
 }

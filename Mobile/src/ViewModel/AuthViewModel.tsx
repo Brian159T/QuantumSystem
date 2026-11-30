@@ -7,10 +7,12 @@ interface AuthContextType {
   usuario: Usuario | null
   token: string | null
   loadingLogin: boolean
+  loadingGoogle: boolean
   loadingRegistro: boolean
   errorLogin: string | null
   errorRegistro: string | null
   login: (credenciales: Credenciales) => Promise<boolean>
+  loginConGoogle: (credential: string) => Promise<boolean>
   registro: (credenciales: Credenciales) => Promise<boolean>
   logout: () => void
   // derivado del rol, listo para que la View lo consuma sin pensar
@@ -26,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
 
   const [loadingLogin, setLoadingLogin] = useState(false)
+  const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [loadingRegistro, setLoadingRegistro] = useState(false)
   const [errorLogin, setErrorLogin] = useState<string | null>(null)
   const [errorRegistro, setErrorRegistro] = useState<string | null>(null)
@@ -72,6 +75,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const loginConGoogle = async (credential: string): Promise<boolean> => {
+    setErrorLogin(null)
+    setLoadingGoogle(true)
+    try {
+      const data = await AuthService.loginConGoogle(credential)
+      setUsuario(data.usuario)
+      setToken(data.token)
+      return true
+    } catch (error: any) {
+      const mensaje =
+        error?.response?.data?.body ||
+        error?.response?.data?.mensaje ||
+        error?.response?.data?.message ||
+        'No se pudo iniciar sesión con Google'
+      setErrorLogin(mensaje)
+      return false
+    } finally {
+      setLoadingGoogle(false)
+    }
+  }
+
   const logout = () => {
     limpiarToken()
     setUsuario(null)
@@ -84,10 +108,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     usuario,
     token,
     loadingLogin,
+    loadingGoogle,
     loadingRegistro,
     errorLogin,
     errorRegistro,
     login,
+    loginConGoogle,
     registro,
     logout,
     esInvitado: !usuario,

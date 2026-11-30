@@ -278,7 +278,24 @@ Flujo: `App.tsx` -> `View/Navigation/AppNavigator` -> `View/Screens` -> `ViewMod
 
 **Regla de dependencias**: `View -> ViewModel -> Model`. Las pantallas no llaman axios directamente. Gotchas: el token se guarda en memoria (`Config/token.ts`) y se envia via interceptor; se pierde al reiniciar la app, asi que hay que volver a login. `ReservasScreen` es la unica pantalla que es class component en lugar de hook funcional.
 
-### 3.2 Detalle de capas y datos
+### 3.2 Prueba local con Expo Go
+
+La app movil usa **Expo SDK 54**. El Expo Go instalado en el telefono debe coincidir con ese SDK; el Expo Go actual puede mostrar incompatibilidad si solo soporta SDK 58. En Android se puede descargar la version compatible desde [expo.dev/go](https://expo.dev/go), seleccionando SDK 54 y Android.
+
+Flujo recomendado para probar con QR:
+
+```powershell
+cd Mobile
+npx expo start --go --lan
+```
+
+El telefono y la PC deben estar en la misma red Wi-Fi. Si la red bloquea la conexion LAN, se puede iniciar Metro con `npx expo start --go --tunnel`, aunque el backend local seguira necesitando una URL accesible desde el telefono.
+
+El archivo local `Mobile/.env` define `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_GOOGLE_CLIENT_ID`. El primero apunta al backend (`http://<ip-de-la-PC>:4000/api`) y el segundo es el Client ID publico usado por `expo-auth-session`. `.env` no se versiona.
+
+Si aparece `Cannot find native module 'ExpoWebBrowser'`, no se debe reiniciar solamente Metro: hay que recompilar el development build con `npm run android:build`, porque el APK instalado no contiene automaticamente los modulos nativos agregados despues.
+
+### 3.3 Detalle de capas y datos
 
 - **Config/api.ts**: usa `Constants.expoConfig?.hostUri` para **detectar automaticamente la IP del servidor de desarrollo** y construye `API_URL = http://<host>:4000/api`. Si no hay `hostUri` (p. ej. en web), **cae a `http://localhost:4000/api`**. (Mejora vs. el IP hardcodeado que menciona el AGENTS.md; el IP estatico ya fue reemplazado.)
 - **Stub de mapas en web**: `react-native-maps` es nativo y no existe en web; `metro.config.js` lo redirige (solo en plataforma `web`) a `src/stubs/react-native-maps.web.tsx`, que renderiza un placeholder. Las pantallas no se modifican.
@@ -503,6 +520,28 @@ Las paginas **no hacen fetch directamente**: consumen hooks custom que envuelven
 - **Endpoints** (metodos, rutas, body, respuestas): `docs/Api.md`
 - **Funcionalidades por rol**: `docs/Funcionalidades.md`
 - **Stack y decisiones detalladas**: `docs/Decisiones-tecnicas.md`
+
+## Actualización final — noviembre de 2026
+
+### Catálogo web de repuestos
+
+La navegación del rol Cliente incorpora `repuestos` en `Frontend/src/routes/config.ts` y renderiza `PaginaRepuestos` desde `Frontend/src/routes/AppNavigator.tsx`. La pantalla usa datos iniciales locales, componentes `lucide-react` y estilos encapsulados en `diseno-privado.css`. Cada card contempla nombre, función, demanda, precio, tienda, icono de categoría y un contenedor vacío para la futura imagen del repuesto.
+
+La arquitectura actual no incluye todavía una entidad `Repuestos` en PostgreSQL ni servicios REST asociados; por eso el catálogo inicial no llama al backend. Cuando se disponga de precios, tiendas e imágenes definitivas, se deberá crear el módulo backend y sustituir la colección local por `service -> hook -> page`.
+
+### Google en Mobile
+
+El flujo móvil conserva el patrón `View -> ViewModel -> Model`:
+
+```text
+LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService -> POST /api/auth/google
+```
+
+`GoogleAuthViewModel` usa `expo-auth-session` y `expo-web-browser`; `AuthService` intercambia el `id_token` por el JWT del backend y `AuthViewModel` actualiza el usuario, token, carga y error. El Client ID se configura mediante `EXPO_PUBLIC_GOOGLE_CLIENT_ID`; no se guardan secretos en Mobile.
+
+### Fondo de interfaces privadas
+
+El fondo principal de las interfaces web de Cliente y Administrador es blanco. Los estilos de las cards y la franja verde decorativa se mantienen separados del fondo para conservar contraste y permitir futuras imágenes.
 
 ## Funciones agregadas: QR y proyeccion
 

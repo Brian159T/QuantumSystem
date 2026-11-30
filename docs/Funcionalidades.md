@@ -259,3 +259,11 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 - Web: sin fallback a mocks (`services` devuelven `[]`), CRUD real de usuarios con token JWT, **registro via `/auth/registro`**, combobox de roles del admin cargado desde `/clientes`, panel con conteos reales, rediseño del rol invitado.
 - Chatbot visual (FAB) en web y movil; seguridad de embeddings (allowlist/denylist, sin PII).
 - Administradores vinculados a Google: el panel permite marcar “Vincular con Google”, seleccionar el rol Administrador y guardar el correo verificado. El acceso posterior por Google conserva el rol asignado.
+
+### Actualización final — noviembre de 2026
+
+- **Catálogo web de repuestos para Cliente**: se añadió la pestaña `Repuestos` junto a Inicio, Carga, Talleres y Emergencias. La vista inicial está en `Frontend/src/pages/cliente/PaginaRepuestos.tsx` y organiza 28 repuestos en tres categorías: eléctricos, carrocería e iluminación, y accesorios de carga.
+- Cada repuesto muestra nombre, función cuando fue proporcionada, demanda estimada, tienda inicial `Quantum Repuestos`, precio `Consultar` e icono representativo. Cada card incluye además un espacio vacío reservado para incorporar posteriormente la imagen real del repuesto.
+- El catálogo inicial es local de la interfaz web; todavía no existe tabla ni endpoint de repuestos en el backend. La integración con datos persistidos, precios, tiendas e imágenes reales queda pendiente.
+- **Autenticación Google en Mobile**: Mobile reutiliza `POST /api/auth/google`, el mismo Client ID público configurado para la web y la misma emisión de JWT. El flujo respeta `View → ViewModel → Model`: `GoogleAuthViewModel` gestiona OAuth, `AuthService` intercambia el `id_token` y `AuthViewModel` guarda usuario/token y expone estados de carga y error.
+- **Presentación privada web**: cliente y administrador usan fondo blanco; las cards mantienen la franja verde, borde negro fino, cards verdes/celestes existentes y espacios reservados para imágenes donde corresponde.

@@ -1,7 +1,7 @@
 import BarraLateral from '../components/BarraLateral'
 import EncabezadoPrivado from '../components/EncabezadoPrivado'
 import { useState } from 'react'
-import { Home, Car, CalendarCheck, Plug, Wrench, Siren, LayoutDashboard, Users, ChartNoAxesCombined, BarChart3 } from 'lucide-react';
+import { Home, Car, CalendarCheck, Plug, Wrench, Siren, PackageOpen, LayoutDashboard, Users, ChartNoAxesCombined, BarChart3 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth'
 import Saludo from '../components/Saludo'
 import LoginButton from '../components/LoginButton'
@@ -14,6 +14,7 @@ import PaginaInicioCliente from '../pages/cliente/PaginaInicioCliente'
 import PaginaEstaciones from '../pages/cliente/PaginaEstaciones'
 import PaginaTalleres from '../pages/cliente/PaginaTalleres'
 import PaginaEmergencias from '../pages/cliente/PaginaEmergencias'
+import PaginaRepuestos from '../pages/cliente/PaginaRepuestos'
 import PaginaPanel from '../pages/administrador/PaginaPanel'
 import PaginaUsuarios from '../pages/administrador/PaginaUsuarios'
 import PaginaGraficos from '../pages/administrador/PaginaGraficos'
@@ -34,6 +35,7 @@ const ICONOS: Record<string, React.ReactNode> = {
   estaciones: <Plug size={16} />,
   talleres: <Wrench size={16} />,
   emergencias: <Siren size={16} />,
+  repuestos: <PackageOpen size={16} />,
   panel: <LayoutDashboard size={16} />,
   usuarios: <Users size={16} />,
   graficos: <ChartNoAxesCombined size={16} />,
@@ -121,6 +123,7 @@ function Aplicacion() {
           {rol === 'cliente' && pantallaActual === 'estaciones' && <PaginaEstaciones />}
           {rol === 'cliente' && pantallaActual === 'talleres' && <PaginaTalleres />}
           {rol === 'cliente' && pantallaActual === 'emergencias' && <PaginaEmergencias />}
+          {rol === 'cliente' && pantallaActual === 'repuestos' && <PaginaRepuestos />}
 
           {rol === 'administrador' && pantallaActual === 'panel' && <PaginaPanel />}
           {rol === 'administrador' && pantallaActual === 'usuarios' && <PaginaUsuarios />}

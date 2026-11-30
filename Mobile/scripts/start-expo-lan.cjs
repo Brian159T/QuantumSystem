@@ -3,6 +3,7 @@ const { spawn } = require('node:child_process');
 const argumentos = process.argv.slice(2);
 const usaTunnel = argumentos.includes('--tunnel');
 const usaLocalhost = argumentos.includes('--localhost');
+const ipConfigurada = process.env.REACT_NATIVE_PACKAGER_HOSTNAME?.trim();
 
 function obtenerIpLocal() {
   const interfaces = os.networkInterfaces();
@@ -17,20 +18,23 @@ function obtenerIpLocal() {
   );
 }
 
-const ipLocal = obtenerIpLocal();
+const ipLocal =
+  ipConfigurada ||
+  (usaLocalhost ? 'localhost' : obtenerIpLocal()) ||
+  (usaTunnel ? 'localhost' : undefined);
 if (!ipLocal) {
   console.error('No se encontro una IPv4 local para iniciar Expo en LAN.');
   process.exit(1);
 }
 
-process.env.REACT_NATIVE_PACKAGER_HOSTNAME = ipLocal;
+if (!usaTunnel) process.env.REACT_NATIVE_PACKAGER_HOSTNAME = ipLocal;
 process.env.EXPO_NO_DEPENDENCY_VALIDATION = '1';
 // Expo muestra los stacks completos de Metro y los errores de conexion cuando
 // este indicador esta activo. Es especialmente util si Expo Go no descarga el bundle.
 process.env.EXPO_DEBUG = process.env.EXPO_DEBUG || '1';
-if (!process.env.EXPO_PUBLIC_API_URL)
+if (!process.env.EXPO_PUBLIC_API_URL && !usaLocalhost)
   process.env.EXPO_PUBLIC_API_URL = `http://${ipLocal}:4000/api`;
-if (!process.env.EXPO_PUBLIC_GRAFANA_URL)
+if (!process.env.EXPO_PUBLIC_GRAFANA_URL && !usaLocalhost)
   process.env.EXPO_PUBLIC_GRAFANA_URL = `http://${ipLocal}:3000`;
 
 console.log(`Expo LAN: ${ipLocal}`);

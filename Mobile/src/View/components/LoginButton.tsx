@@ -10,10 +10,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
-  StyleSheet,
 } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '../../ViewModel/AuthViewModel'
+import { useGoogleAuth } from '../../ViewModel/GoogleAuthViewModel'
 
 const ACCENT = '#2fb676'
 const WHITE = '#ffffff'
@@ -24,7 +24,17 @@ type Screen = 'login' | 'register'
 type Props = { onPress?: () => void }
 
 const LoginButton = ({ onPress }: Props) => {
-  const { login, registro, loadingLogin, loadingRegistro, errorLogin, errorRegistro } = useAuth()
+  const {
+    login,
+    loginConGoogle,
+    registro,
+    loadingLogin,
+    loadingGoogle,
+    loadingRegistro,
+    errorLogin,
+    errorRegistro,
+  } = useAuth()
+  const [, , promptAsync] = useGoogleAuth()
 
   const [visible, setVisible] = useState(false)
   const [screen, setScreen] = useState<Screen>('login')
@@ -55,6 +65,17 @@ const LoginButton = ({ onPress }: Props) => {
       correo: regEmail,
       contrasena: regPassword,
     })
+    if (ok) close()
+  }
+
+  const handleGoogleLogin = async () => {
+    const result = await promptAsync()
+    if (result.type !== 'success') return
+
+    const credential = result.params?.id_token
+    if (!credential) return
+
+    const ok = await loginConGoogle(credential)
     if (ok) close()
   }
 
@@ -108,8 +129,10 @@ const LoginButton = ({ onPress }: Props) => {
                       setEmail={setEmail}
                       setPassword={setPassword}
                       onLogin={handleLogin}
+                      onGoogleLogin={handleGoogleLogin}
                       error={errorLogin}
                       loading={loadingLogin}
+                      loadingGoogle={loadingGoogle}
                     />
                   ) : (
                     <RegisterForm
@@ -190,11 +213,13 @@ type LoginFormProps = {
   setEmail: (v: string) => void
   setPassword: (v: string) => void
   onLogin: () => void
+  onGoogleLogin: () => void
   error: string | null
   loading: boolean
+  loadingGoogle: boolean
 }
 
-const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail, setPassword, onLogin, error, loading }: LoginFormProps) => (
+const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail, setPassword, onLogin, onGoogleLogin, error, loading, loadingGoogle }: LoginFormProps) => (
   <View>
     <View style={styles.iconHeaderWrap}>
       <View style={styles.iconCircle}>
@@ -233,6 +258,18 @@ const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail,
     >
       <Text style={styles.submitButtonText}>{loading ? 'Ingresando...' : 'Iniciar sesión'}</Text>
       <MaterialCommunityIcons name="arrow-right" size={16} color={WHITE} />
+    </BotonAnimado>
+
+    <BotonAnimado
+      onPress={onGoogleLogin}
+      activeOpacity={0.8}
+      disabled={loadingGoogle}
+      style={styles.secondaryButton}
+    >
+      <MaterialCommunityIcons name="google" size={16} color={ACCENT} />
+      <Text style={styles.secondaryButtonText}>
+        {loadingGoogle ? 'Validando Google...' : 'Continuar con Google'}
+      </Text>
     </BotonAnimado>
 
     <View style={styles.dividerRow}>

@@ -44,6 +44,10 @@ Organizar las cuatro acciones existentes en una cuadrícula de cuatro columnas e
 - Alinear el pie de las tarjetas mediante flexbox y permitir nombres largos sin superposición ni recortes innecesarios.
 
 ## Chatbot y estados
+
+## Catálogo inicial de repuestos
+
+La interfaz web del Cliente incorpora una pestaña `Repuestos` con tres grupos: repuestos exclusivos de vehículos eléctricos, carrocería e iluminación, y accesorios de carga. Cada card incluye un icono acorde, nombre, función cuando está disponible, demanda estimada, precio `Consultar`, tienda `Quantum Repuestos` y un espacio reservado vacío para la imagen real que se incorporará posteriormente. No se usan imágenes ficticias ni URLs externas.
 Conservar el chatbot y su comportamiento, ajustando únicamente su presentación si es necesario: botón flotante circular verde, sombra suave y foco visible. Mantener estados de carga, error y listas vacías existentes; mejorar solo su aspecto. Evitar que el botón tape acciones importantes.
 
 ## Imágenes pendientes

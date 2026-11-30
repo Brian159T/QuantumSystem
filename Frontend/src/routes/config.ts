@@ -17,6 +17,7 @@ export const NAVEGACION: Record<Rol, Navegacion[]> = {
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
     { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
     { id: 'emergencias', etiqueta: 'Emergencias', icono: 'emergencias' },
+    { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
   ],
   administrador: [
     { id: 'panel', etiqueta: 'Panel', icono: 'panel' },

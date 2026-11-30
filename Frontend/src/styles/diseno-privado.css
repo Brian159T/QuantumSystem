@@ -1107,3 +1107,260 @@ body:has(#root .aplicacion--cliente) {
 body:has(#root .aplicacion--cliente.espacio-privado) {
   background: #fff;
 }
+
+/* Cards del cliente: borde negro fino conservando la franja verde superior. */
+.aplicacion--cliente :is(
+  .tarjeta,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner-emergencia,
+  .banner,
+  .accion-rapida
+) {
+  border: 1px solid #000;
+}
+
+/* El administrador comparte el lienzo blanco y el acabado de cards del cliente. */
+body:has(#root .aplicacion--administrador),
+.aplicacion--administrador.espacio-privado,
+.aplicacion--administrador.espacio-privado .contenido,
+.aplicacion--administrador.espacio-privado .contenido__cuerpo {
+  background: #fff;
+}
+
+.aplicacion--administrador :is(
+  .tarjeta,
+  .banner,
+  .tarjeta-estadistica,
+  .tarjeta-gestion,
+  .grafico-tarjeta,
+  .graficos-resumen,
+  .tarjeta-contacto,
+  .fila-actividad,
+  .tabla-usuarios,
+  .modal
+) {
+  border: 1px solid #000;
+}
+
+/* Elimina la separación externa entre bloques del cliente y administrador. */
+.aplicacion--cliente .seccion,
+.aplicacion--administrador .seccion {
+  margin-top: 0;
+}
+
+.aplicacion--cliente .encabezado-privado,
+.aplicacion--administrador .encabezado-privado {
+  margin-bottom: 0;
+}
+
+.aplicacion--cliente :is(
+  .seccion,
+  .tarjeta,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner-emergencia,
+  .banner,
+  .accion-rapida,
+  .buscador,
+  .lista-resultados,
+  .carrusel,
+  .fila-estadisticas,
+  .vacio
+),
+.aplicacion--administrador :is(
+  .seccion,
+  .tarjeta,
+  .banner,
+  .tarjeta-estadistica,
+  .tarjeta-gestion,
+  .grafico-tarjeta,
+  .graficos-resumen,
+  .tarjeta-contacto,
+  .fila-actividad,
+  .tabla-usuarios,
+  .buscador,
+  .lista-resultados,
+  .fila-estadisticas,
+  .vacio
+) {
+  margin: 0 !important;
+}
+
+/* Fondo principal del cliente: degradado neutro continuo y sin matices de color. */
+.aplicacion--cliente.espacio-privado .contenido {
+  background: #fff;
+}
+
+.aplicacion--cliente.espacio-privado .contenido__cuerpo {
+  background: #fff;
+}
+
+body:has(#root .aplicacion--cliente.espacio-privado),
+body:has(#root .aplicacion--administrador.espacio-privado),
+.aplicacion--cliente.espacio-privado,
+.aplicacion--administrador.espacio-privado,
+.aplicacion--cliente.espacio-privado .contenido,
+.aplicacion--administrador.espacio-privado .contenido,
+.aplicacion--cliente.espacio-privado .contenido__cuerpo,
+.aplicacion--administrador.espacio-privado .contenido__cuerpo {
+  background: #fff;
+}
+
+/* Sin márgenes en los divs del contenido principal de cliente y administrador. */
+.aplicacion--cliente .contenido__cuerpo div,
+.aplicacion--administrador .contenido__cuerpo div {
+  margin: 0 !important;
+}
+
+.pagina-repuestos__intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px !important;
+  padding: 24px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+}
+
+.pagina-repuestos__intro-icono {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  place-items: center;
+  border: 1px solid #000;
+  border-radius: 16px;
+  background: #fff;
+  color: #1c1c1c;
+}
+
+.pagina-repuestos__ceja,
+.repuesto-card__categoria {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #267d57;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pagina-repuestos__intro h2 {
+  margin: 4px 0;
+  color: #1c1c1c;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.pagina-repuestos__intro p {
+  margin: 0;
+  color: #4d5b57;
+}
+
+.pagina-repuestos__tienda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px !important;
+  color: #1c1c1c;
+  font-size: 13px;
+}
+
+.repuestos-seccion {
+  margin-top: 36px !important;
+}
+
+.repuestos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.repuesto-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: 150px auto;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+  box-shadow: 0 8px 18px rgba(0, 20, 16, .1);
+}
+
+.repuesto-card__imagen {
+  grid-column: 1 / -1;
+  min-height: 150px;
+  border: 1px dashed rgba(28, 28, 28, .35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .42);
+}
+
+.repuesto-card__icono {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid #000;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.repuesto-card__contenido { min-width: 0; }
+.repuesto-card__categoria { margin-bottom: 8px !important; color: #537069; font-size: 10px; }
+.repuesto-card h3 { margin: 0 0 7px !important; color: #1c1c1c; font-size: 16px; line-height: 1.25; }
+.repuesto-card p { margin: 0 0 14px !important; color: #53645e; font-size: 13px; line-height: 1.4; }
+.repuesto-card__meta { display: flex; justify-content: space-between; gap: 10px; color: #53645e; font-size: 11px; }
+.repuesto-card__meta strong { color: #1c1c1c; }
+.repuesto-card__precio { color: #1c1c1c; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.repuesto-card__tienda { display: flex; align-items: center; gap: 5px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid rgba(28, 28, 28, .35); color: #1c1c1c; font-size: 11px; font-weight: 600; }
+
+@media (max-width: 1050px) {
+  .repuestos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .pagina-repuestos__intro { align-items: flex-start; padding: 18px; }
+  .pagina-repuestos__intro-icono { width: 46px; height: 46px; flex-basis: 46px; border-radius: 13px; }
+  .repuestos-grid { grid-template-columns: 1fr; gap: 14px; }
+  .repuesto-card { grid-template-rows: 130px auto; }
+  .repuesto-card__imagen { min-height: 130px; }
+}
+
+/* Degradado monocromático para las cards del cliente: mismo matiz y saturación,
+   con una reducción aproximada del 18% en luminosidad hacia la esquina inferior derecha. */
+.aplicacion--cliente :is(
+  .tarjeta,
+  .tarjeta--oscura,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner-emergencia,
+  .banner,
+  .accion-rapida
+) {
+  background: linear-gradient(135deg, #edf7f5 0%, hsl(162 35% 77%) 100%);
+}

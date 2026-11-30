@@ -52,7 +52,7 @@ El proyecto se sostiene en decisiones de arquitectura que responden a problemas 
 | Ubicacion | `expo-location` |
 | Estilos | `StyleSheet.create` por pantalla en `src/styles/*.styles.ts`. **NativeWind v4 instalado pero inactivo** |
 | Fuentes | Poppins (`@expo-google-fonts/poppins`) |
-| Scripts | `npm start`, `android`, `ios`, `web`, `prebuild`, `lint` (eslint+prettier), `format` |
+| Scripts | `npm start` (tunnel), `start:lan`, `start:tunnel`, `start:localhost`, `android`, `android:build`, `ios`, `web`, `prebuild`, `lint` (eslint+prettier), `format` |
 
 ### Frontend web (`Frontend/`)
 | Aspecto | Eleccion |
@@ -150,6 +150,9 @@ Ojo: cada `styles.ts` define sus propias constantes (no hay un archivo central u
 17. **Embeddings sin fallback**: si falta `API_KEY_GOOGLE_AI_STUDIO`, `vectorizar()` devuelve `null` con warning y el script `vectorizar_datos.ts` falla con mensaje claro. No hay feature hashing.
 18. **Dependencias**: `nodemon` actualizado y `image-size` forzado a `^2.0.3` en Mobile. Quedan 11 moderadas del toolchain de Expo 54; corregirlas exige subir a SDK 58 (cambio grande, no hecho).
 19. **Orden de CSS en el web**: `main.tsx` importa `paginas.css` **antes** que `diseno.css`. Una regla de una sola clase en `paginas.css` puede ser sobrescrita por `diseno.css`; por eso el video full-bleed usa `.editorial__seccion.editorial__seccion--video` (especificidad doble) en vez de `!important`.
+20. **Prueba de Mobile con Expo Go (noviembre 2026)**: el proyecto permanece en **Expo SDK 54**; no se debe intentar abrirlo con Expo Go SDK 58. En Android se instala la version SDK 54 desde [expo.dev/go](https://expo.dev/go), se inicia con `npx expo start --go --lan` y se escanea el QR. Para redes que bloquean LAN se puede usar `npx expo start --go --tunnel`.
+21. **Configuracion local de Mobile**: `Mobile/.env` contiene `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_GOOGLE_CLIENT_ID`; `.env` esta ignorado por Git. Si falta el Client ID, `expo-auth-session` falla al montar `GoogleAuthViewModel` con `Client Id property androidClientId must be defined`. Despues de crear o cambiar `.env`, hay que reiniciar Metro.
+22. **Development build de Mobile**: `expo-web-browser` y `expo-auth-session` son dependencias nativas. Si se usa un development build, despues de agregarlas hay que ejecutar `npm run android:build`; limpiar la cache de Metro no actualiza el APK instalado.
 
 ---
 
@@ -502,6 +505,10 @@ cd Backend && npm run dev        # nodemon + ts-node, puerto 4000 (requiere Post
 ### Movil
 ```
 cd Mobile && npm start           # expo start
+npm run start:lan                # QR en la misma Wi-Fi
+npm run start:tunnel             # QR sin depender de la red local
+npm run start:localhost          # emulador en la PC
+npm run android:build            # recompila el development build Android
 npm run android / ios / web
 npm run prebuild
 npm run lint                     # eslint + prettier check
@@ -528,3 +535,10 @@ cd Frontend && npm run dev | build | lint | preview
 2. **Proyeccion separada del modulo de graficos**: la proyeccion vive en su propia pestana administrativa. `Reportes.proyeccion` usa los ultimos 30 dias de `Reservas`, rellena dias sin registros con cero, calcula regresion lineal y permite horizontes 7/30. `chartjs-node-canvas` genera el grafico en backend.
 3. **Consistencia visual privada**: los estilos de cliente y administrador se centralizan en `diseno-privado.css`. El fondo actual es `#e1ffbd`; se conservan tarjetas, franjas, sombras y colores existentes, y se unifican iconos en contenedores blancos de 56px con borde negro, radio de 16px, padding y centrado flex. Los textos exteriores relevantes son negros y negrita.
 4. **Accesibilidad visual de rutas y filtros**: los datos "5 min / En auto", el filtro "Mostrar solo disponibles ahora", "Ver todas", la nota de ruta y la ayuda de emergencias tienen contraste negro y pesos tipograficos consistentes, sin alterar su comportamiento.
+
+## Actualización final — noviembre de 2026
+
+1. **Catálogo inicial de repuestos en web**: se eligió una primera implementación local para validar la experiencia visual con el Cliente. La pestaña usa iconos existentes de `lucide-react`, muestra los repuestos proporcionados por el proyecto y reserva un espacio vacío para las imágenes reales. Los precios se muestran como `Consultar` y la tienda inicial como `Quantum Repuestos` hasta contar con datos definitivos.
+2. **Futura persistencia de repuestos**: la base de datos y la API todavía no tienen un módulo de repuestos. La migración a datos reales requiere definir tabla, CRUD administrativo, URLs de imagen y permisos antes de conectar la pantalla.
+3. **Google Mobile**: se reutiliza el Client ID público de Google mediante `EXPO_PUBLIC_GOOGLE_CLIENT_ID` y el endpoint existente `/api/auth/google`. Se agregaron `expo-auth-session` y `expo-web-browser`; el token devuelto se guarda con el mismo mecanismo de autenticación normal de Mobile.
+4. **Fondo privado web**: Cliente y Administrador usan fondo blanco en el lienzo principal. No se cambian las cards, iconos, botones ni funcionalidad al modificar este fondo.
