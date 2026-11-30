@@ -1,6 +1,7 @@
 import dbPg from '../../DB/pg';
 import error from '../../middleware/errors';
 import { hashContrasena } from '../../auth/password';
+import { randomBytes } from 'crypto';
 
 const TABLA = 'Usuarios';
 const CAMPO_ID = 'id_usuario';
@@ -11,8 +12,9 @@ const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúñÑ0-9._ -]{3,50}$/;
 interface Usuario {
     nombre_usuario: string;
     correo: string;
-    contrasena: string;
+    contrasena?: string;
     id_rol: number;
+    usar_google?: boolean;
 }
 
 function validarNombre(nombre: string): void {
@@ -53,10 +55,11 @@ export default function (dbInyectada?: any) {
         const nombre =
             typeof body?.nombre_usuario === 'string' ? body.nombre_usuario.trim() : '';
         const correo = typeof body?.correo === 'string' ? body.correo.trim() : '';
+        const usarGoogle = body?.usar_google === true;
         const contrasena = typeof body?.contrasena === 'string' ? body.contrasena : '';
         const idRol = Number(body?.id_rol);
 
-        if (!nombre || !correo || !contrasena) {
+        if (!nombre || !correo || (!contrasena && !usarGoogle)) {
             throw error('Nombre, correo, contraseña y rol son obligatorios', 400);
         }
 
@@ -69,12 +72,15 @@ export default function (dbInyectada?: any) {
         }
 
         validarNombre(nombre);
-        validarContrasena(contrasena);
+        const contrasenaPersistida = usarGoogle
+            ? randomBytes(48).toString('hex')
+            : contrasena;
+        validarContrasena(contrasenaPersistida);
 
         return db.agregar(TABLA, {
             nombre_usuario: nombre,
             correo,
-            contrasena: await hashContrasena(contrasena),
+            contrasena: await hashContrasena(contrasenaPersistida),
             id_rol: idRol,
         });
     }

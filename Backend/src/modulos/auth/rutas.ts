@@ -7,6 +7,7 @@ const router = Router();
 
 router.post('/login', login);
 router.post('/registro', registro);
+router.post('/google', google);
 router.post('/logout', logout);
 router.get('/sesion', auth.autenticar, sesion);
 
@@ -36,6 +37,20 @@ async function registro(
         const data = await controlador.registro(req.body);
 
         respuesta.success(req, res, data, 201);
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function google(
+    req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> {
+    try {
+        const data = await controlador.google(req.body);
+        auth.establecerCookie(res, data.token);
+        respuesta.success(req, res, data, 200);
     } catch (error) {
         next(error);
     }

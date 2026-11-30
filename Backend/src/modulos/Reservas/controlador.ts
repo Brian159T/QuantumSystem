@@ -8,7 +8,7 @@ import error from '../../middleware/errors';
 
 const TABLA = 'Reservas';
 const CAMPO_ID = 'id_reserva';
-const CEDULA_VALIDA = /^\d{7,11}$/;
+const CEDULA_VALIDA = /^\d{6,10}$/;
 
 interface Reserva {
     id_reserva?: number;

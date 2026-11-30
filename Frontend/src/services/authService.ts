@@ -51,3 +51,12 @@ export async function registrar(datos: DatosRegistro): Promise<RespuestaAuth> {
 
   return validarSesion(respuesta)
 }
+
+export async function iniciarSesionConGoogle(credential: string): Promise<RespuestaAuth> {
+  const datos = await peticion<RespuestaAuth>('/auth/google', {
+    method: 'POST',
+    body: JSON.stringify({ credential }),
+  })
+
+  return validarSesion(datos)
+}

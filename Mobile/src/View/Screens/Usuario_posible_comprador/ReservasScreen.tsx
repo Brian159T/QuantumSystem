@@ -524,10 +524,10 @@ export class ReservasScreen extends Component<object, State> {
             <BotonAnimado
               style={[
                 styles.submitButton,
-                isFormValid ? styles.submitButtonActive : styles.submitButtonDisabled,
+                styles.submitButtonActive,
               ]}
               onPress={this.handleReservar}
-              disabled={!isFormValid}>
+            >
               <Text style={styles.primaryButtonText}>{'CONFIRMAR Y PAGAR RESERVA'}</Text>
             </BotonAnimado>
 

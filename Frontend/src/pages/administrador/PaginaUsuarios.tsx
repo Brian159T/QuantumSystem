@@ -11,9 +11,16 @@ interface NuevoUsuario {
   correo: string
   contrasena: string
   idRol: number | null
+  usarGoogle: boolean
 }
 
-const FORMULARIO_INICIAL: NuevoUsuario = { nombre: '', correo: '', contrasena: '', idRol: null }
+const FORMULARIO_INICIAL: NuevoUsuario = {
+  nombre: '',
+  correo: '',
+  contrasena: '',
+  idRol: null,
+  usarGoogle: false,
+}
 
 export default function PaginaUsuarios() {
   const { datos: usuarios, recargar } = useUsuarios()
@@ -58,7 +65,7 @@ export default function PaginaUsuarios() {
     if (
       !formulario.nombre.trim() ||
       !formulario.correo.trim() ||
-      !formulario.contrasena ||
+      (!formulario.usarGoogle && !formulario.contrasena) ||
       formulario.idRol === null
     ) {
       setErrorAccion('Completa todos los campos y selecciona un rol')
@@ -69,8 +76,9 @@ export default function PaginaUsuarios() {
       await crearUsuario({
         nombre_usuario: formulario.nombre.trim(),
         correo: formulario.correo.trim(),
-        contrasena: formulario.contrasena,
+        contrasena: formulario.usarGoogle ? undefined : formulario.contrasena,
         id_rol: formulario.idRol,
+        usar_google: formulario.usarGoogle,
       })
       await recargar()
       setFormulario(FORMULARIO_INICIAL)
@@ -187,6 +195,19 @@ export default function PaginaUsuarios() {
                 onChange={(evento) => setFormulario({ ...formulario, contrasena: evento.target.value })}
               />
             </div>
+            <label className="casilla-google">
+              <input
+                type="checkbox"
+                checked={formulario.usarGoogle}
+                onChange={(evento) =>
+                  setFormulario({ ...formulario, usarGoogle: evento.target.checked, contrasena: '' })
+                }
+              />
+              <span>
+                <strong>Vincular con Google</strong>
+                <small>Usará este correo para iniciar sesión con Google.</small>
+              </span>
+            </label>
             <div className="campo">
               <label className="campo__etiqueta">Rol</label>
               <select

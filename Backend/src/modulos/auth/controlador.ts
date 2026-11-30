@@ -3,6 +3,9 @@ import bcrypt from 'bcrypt';
 import auth from '../../auth';
 import error from '../../middleware/errors';
 import { hashContrasena, requiereRehash } from '../../auth/password';
+import { OAuth2Client } from 'google-auth-library';
+import config from '../../config';
+import { randomBytes } from 'crypto';
 
 interface UsuarioLogin {
     correo: string;
@@ -15,9 +18,14 @@ interface UsuarioRegistro {
     contrasena: string;
 }
 
+interface CredencialGoogle {
+    credential: string;
+}
+
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúñÑ0-9._ -]{3,50}$/;
 const HASH_FALSO = bcrypt.hashSync('contrasena-inexistente', 10);
+const clienteGoogle = config.google.clientId ? new OAuth2Client(config.google.clientId) : null;
 
 function usuarioPublico(usuario: any): any {
     return {
@@ -157,6 +165,72 @@ export default function (dbInyectada?: any) {
         };
     }
 
+    async function google(credencial: CredencialGoogle): Promise<any> {
+        if (!clienteGoogle || !config.google.clientId) {
+            throw error('El inicio de sesion con Google no esta configurado', 503);
+        }
+
+        if (!credencial || typeof credencial.credential !== 'string' || !credencial.credential) {
+            throw error('La credencial de Google no es valida', 400);
+        }
+
+        let payload;
+        try {
+            const verificacion = await clienteGoogle.verifyIdToken({
+                idToken: credencial.credential,
+                audience: config.google.clientId,
+            });
+            payload = verificacion.getPayload();
+        } catch {
+            throw error('No se pudo validar la cuenta de Google', 401);
+        }
+
+        const correo = payload?.email?.trim().toLowerCase();
+        if (!correo || payload?.email_verified !== true) {
+            throw error('La cuenta de Google no tiene un correo verificado', 401);
+        }
+
+        const existente = await db.ejecutar(
+            `SELECT u."id_usuario", u."nombre_usuario", u."correo", r."id_rol", r."Nombre" AS rol
+             FROM "Usuarios" u
+             INNER JOIN "Roles" r ON u."id_rol" = r."id_rol"
+             WHERE LOWER(u."correo") = $1`,
+            [correo]
+        );
+
+        let usuario = existente[0];
+        if (!usuario) {
+            const rol = await db.query('Roles', { Nombre: 'Cliente' });
+            if (!rol) throw error('No se encontro el rol Cliente en el sistema', 500);
+
+            const nombreGoogle = typeof payload.name === 'string' ? payload.name.trim() : '';
+            const nombre = nombreGoogle && NOMBRE_VALIDO.test(nombreGoogle)
+                ? nombreGoogle
+                : correo.split('@')[0].replace(/[^A-Za-z0-9._ -]/g, '').slice(0, 50);
+            if (nombre.length < 3) throw error('Google no devolvio un nombre valido', 400);
+
+            const insercion = await db.agregar('Usuarios', {
+                nombre_usuario: nombre,
+                correo,
+                contrasena: await hashContrasena(randomBytes(32).toString('hex')),
+                id_rol: rol.id_rol,
+            });
+            if (insercion?.rowCount === 0) throw error('No se pudo crear la cuenta con Google', 409);
+
+            const creado = await db.ejecutar(
+                `SELECT u."id_usuario", u."nombre_usuario", u."correo", r."id_rol", r."Nombre" AS rol
+                 FROM "Usuarios" u INNER JOIN "Roles" r ON u."id_rol" = r."id_rol"
+                 WHERE u."correo" = $1`,
+                [correo]
+            );
+            usuario = creado[0];
+        }
+
+        if (!usuario) throw error('No se pudo completar el acceso con Google', 500);
+        const usuarioSeguro = usuarioPublico(usuario);
+        return { token: auth.asignarToken(usuarioSeguro), usuario: usuarioSeguro };
+    }
+
     async function sesion(id: number): Promise<any> {
         if (!Number.isInteger(id) || id <= 0) {
             throw error('La sesion ya no es valida', 401);
@@ -187,6 +261,7 @@ export default function (dbInyectada?: any) {
     return {
         login,
         registro,
+        google,
         sesion,
     };
 }

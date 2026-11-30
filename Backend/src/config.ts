@@ -53,6 +53,10 @@ const config = {
         secret: secretoConfigurado || secretoTemporal,
         expiracion: process.env.JWT_EXPIRACION || '8h',
     },
+    google: {
+        clientId: process.env.GOOGLE_CLIENT_ID || process.env.ID_de_cliente || '',
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET || process.env.secreto_de_cliente || '',
+    },
     cors: {
         origenes: origenesCors,
     },
@@ -62,7 +66,8 @@ const config = {
     pg: {
         host: process.env.PGHOST || 'localhost',
         user: process.env.PGUSER || 'postgres',
-        password: process.env.PGPASSWORD || '',
+        // pg exige que password sea siempre un string, incluso si el .env esta incompleto.
+        password: String(process.env.PGPASSWORD ?? ''),
         database: process.env.PGDATABASE || 'QuantumSystemDB',
         port: Number(process.env.PGPORT) || 5432,
     },

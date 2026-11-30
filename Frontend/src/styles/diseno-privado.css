@@ -145,6 +145,9 @@ body:has(.espacio-privado) { background: #070f0f; }
 @media(prefers-reduced-motion: reduce) { .espacio-privado *, .espacio-privado *::before, .espacio-privado *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 /* Ajustes de integración con las reglas compartidas y los controles existentes. */
 .aplicacion.espacio-privado .contenido__cuerpo { max-width: 1200px; padding: 64px 48px 108px; }
+.aplicacion--cliente.espacio-privado { background: #fff; }
+.aplicacion--cliente.espacio-privado .contenido__cuerpo { background: #fff; }
+body:has(.aplicacion--cliente.espacio-privado) { background: #fff; }
 .espacio-privado .tarjeta-gestion { flex-direction: row; align-items: center; }
 .espacio-privado .tarjeta__subtitulo { font-weight: 300; letter-spacing: 0; font-size: 13px; }
 .espacio-privado .boton:hover:not(:disabled) { box-shadow: none; }
@@ -1092,4 +1095,15 @@ body:has(#root .aplicacion--cliente) {
 .aplicacion--cliente .contenido__cuerpo .boton--claro {
   color: #000 !important;
   font-weight: 700;
+}
+
+/* El cliente usa un lienzo completamente blanco; el sidebar conserva su diseño propio. */
+.aplicacion--cliente.espacio-privado,
+.aplicacion--cliente.espacio-privado .contenido,
+.aplicacion--cliente.espacio-privado .contenido__cuerpo {
+  background: #fff;
+}
+
+body:has(#root .aplicacion--cliente.espacio-privado) {
+  background: #fff;
 }

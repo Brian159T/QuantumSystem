@@ -187,13 +187,14 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 | `PaginaEmergencias.tsx` | Mock |
 | `PaginaPanel.tsx` | API (conteos reales; sin valores hardcodeados) |
 | `PaginaUsuarios.tsx` | **Real API** (GET/POST/DELETE `/usuarios`) |
-| Login / Registro (`authService`) | **Real API** (login via `POST /auth/login`; registro via `POST /auth/registro`, que crea el usuario **siempre con rol Cliente**) |
+| Login / Registro (`authService`) | **Real API** (login via `POST /auth/login`, Google via `POST /auth/google`; registro via `POST /auth/registro`, que crea el usuario **siempre con rol Cliente**) |
 
 ---
 
 ## 5. Funcionalidades transversales
 
 - **Autenticacion** (login/registro) con JWT; estado en contexto (`useAuth`). El web usa cookie httpOnly y el movil `Authorization: Bearer` desde un cliente axios comun. Tras **6 intentos fallidos de login** en 15 minutos, el backend responde `429` y el modal web muestra una alerta amplia con `"Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentar."`; un login correcto reinicia el contador.
+- **Google en web**: el modal de acceso muestra el boton oficial de Google con su icono en login y registro. Google Identity Services entrega un ID token; el backend lo valida y busca o crea el usuario con rol `Cliente`, manteniendo la cookie JWT de la web.
 - **Logout** (vuelve a flujo de invitado).
 - **Saludo** con iniciales y rol del usuario logueado.
 - **Navegacion por tabs/rol** (movil: react-navigation; web: navegacion por estado).
@@ -257,3 +258,4 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 - Mobile: Vehiculos, Reservas, Estaciones y Talleres con **API real**; stub de `react-native-maps` para web.
 - Web: sin fallback a mocks (`services` devuelven `[]`), CRUD real de usuarios con token JWT, **registro via `/auth/registro`**, combobox de roles del admin cargado desde `/clientes`, panel con conteos reales, rediseño del rol invitado.
 - Chatbot visual (FAB) en web y movil; seguridad de embeddings (allowlist/denylist, sin PII).
+- Administradores vinculados a Google: el panel permite marcar “Vincular con Google”, seleccionar el rol Administrador y guardar el correo verificado. El acceso posterior por Google conserva el rol asignado.

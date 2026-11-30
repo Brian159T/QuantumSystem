@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { X, ShieldCheck, LogIn, UserPlus, CircleCheckBig } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
@@ -9,8 +9,32 @@ interface LoginModalProps {
 
 type Pantalla = 'login' | 'registro' | 'exito'
 
+interface GoogleIdentity {
+  accounts: {
+    id: {
+      initialize: (opciones: { client_id: string; callback: (respuesta: { credential: string }) => void }) => void
+      renderButton: (elemento: HTMLElement, opciones: Record<string, string | number>) => void
+    }
+  }
+}
+
+declare global {
+  interface Window {
+    google?: GoogleIdentity
+  }
+}
+
 export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
-  const { iniciarSesion, registrar, cargandoLogin, cargandoRegistro, errorLogin, errorRegistro } =
+  const {
+    iniciarSesion,
+    iniciarSesionConGoogle,
+    registrar,
+    cargandoLogin,
+    cargandoGoogle,
+    cargandoRegistro,
+    errorLogin,
+    errorRegistro,
+  } =
     useAuth()
 
   const [pantalla, setPantalla] = useState<Pantalla>('login')
@@ -23,6 +47,47 @@ export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
   const [contrasenaRegistro, setContrasenaRegistro] = useState('')
   const [confirmacionRegistro, setConfirmacionRegistro] = useState('')
   const [errorConfirmacion, setErrorConfirmacion] = useState<string | null>(null)
+  const googleRef = useRef<HTMLDivElement>(null)
+
+  const cerrar = useCallback(() => {
+    onCerrar()
+    setPantalla('login')
+    setErrorConfirmacion(null)
+  }, [onCerrar])
+
+  useEffect(() => {
+    if (!visible || pantalla === 'exito' || !import.meta.env.VITE_GOOGLE_CLIENT_ID) return
+
+    const dibujarBoton = () => {
+      if (!window.google || !googleRef.current) return
+      googleRef.current.innerHTML = ''
+      window.google.accounts.id.initialize({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        callback: ({ credential }) => void iniciarSesionConGoogle(credential).then((correcto) => {
+          if (correcto) cerrar()
+        }),
+      })
+      window.google.accounts.id.renderButton(googleRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 320,
+        text: 'continue_with',
+        shape: 'rectangular',
+      })
+    }
+
+    if (window.google) {
+      dibujarBoton()
+      return
+    }
+
+    const script = document.createElement('script')
+    script.src = 'https://accounts.google.com/gsi/client'
+    script.async = true
+    script.defer = true
+    script.onload = dibujarBoton
+    document.head.appendChild(script)
+  }, [cerrar, iniciarSesionConGoogle, pantalla, visible])
 
   if (!visible) return null
 
@@ -53,12 +118,6 @@ export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
     setContrasenaRegistro('')
     setConfirmacionRegistro('')
     setPantalla('login')
-  }
-
-  const cerrar = () => {
-    onCerrar()
-    setPantalla('login')
-    setErrorConfirmacion(null)
   }
 
   return (
@@ -113,6 +172,17 @@ export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
             </div>
           )}
 
+          {pantalla !== 'exito' && (
+            <div className="login-google" style={{ display: pantalla === 'login' ? 'none' : undefined }}>
+              <div className="login-google__separador">
+                <span>{pantalla === 'login' ? 'o continúa con' : ''}</span>
+              </div>
+              <div ref={googleRef} className="login-google__boton" />
+              {cargandoGoogle && <div className="ayuda-texto">Validando cuenta de Google...</div>}
+              {errorLogin && pantalla === 'registro' && <div className="alerta alerta--error">{errorLogin}</div>}
+            </div>
+          )}
+
           {pantalla === 'login' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="campo">
@@ -145,6 +215,14 @@ export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
                 </div>
               )}
 
+              <div className="login-google">
+                <div className="login-google__separador">
+                  <span>{pantalla === 'login' ? 'o continúa con' : ''}</span>
+                </div>
+                <div ref={googleRef} className="login-google__boton" />
+                {cargandoGoogle && <div className="ayuda-texto">Validando cuenta de Google...</div>}
+              </div>
+
               <button
                 className="boton boton--primario boton--completo"
                 onClick={manejarLogin}
@@ -161,6 +239,7 @@ export default function LoginModal({ visible, onCerrar }: LoginModalProps) {
                 <UserPlus size={16} />
                 ¿No tienes cuenta? Crear una cuenta
               </button>
+
             </div>
           ) : pantalla === 'registro' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

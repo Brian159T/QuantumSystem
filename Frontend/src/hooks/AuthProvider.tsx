@@ -14,6 +14,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState(() => obtenerUsuarioSesion())
   const [cargandoLogin, setCargandoLogin] = useState(false)
   const [cargandoRegistro, setCargandoRegistro] = useState(false)
+  const [cargandoGoogle, setCargandoGoogle] = useState(false)
   const [errorLogin, setErrorLogin] = useState<string | null>(null)
   const [errorRegistro, setErrorRegistro] = useState<string | null>(null)
 
@@ -75,6 +76,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const iniciarSesionConGoogle = async (credential: string): Promise<boolean> => {
+    setErrorLogin(null)
+    setCargandoGoogle(true)
+    try {
+      const datos = await authService.iniciarSesionConGoogle(credential)
+      setUsuario(datos.usuario)
+      guardarSesion(datos.usuario)
+      return true
+    } catch (error) {
+      setErrorLogin(error instanceof Error ? error.message : 'No se pudo iniciar sesion con Google')
+      return false
+    } finally {
+      setCargandoGoogle(false)
+    }
+  }
+
   const cerrarSesion = () => {
     void authService.cerrarSesion()
     setUsuario(null)
@@ -88,10 +105,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: null,
         cargandoLogin,
         cargandoRegistro,
+        cargandoGoogle,
         errorLogin,
         errorRegistro,
         iniciarSesion,
         registrar,
+        iniciarSesionConGoogle,
         cerrarSesion,
         esInvitado: !usuario,
         esCliente: esCliente(usuario),

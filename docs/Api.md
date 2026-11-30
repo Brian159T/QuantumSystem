@@ -19,6 +19,7 @@ Documentacion de los **endpoints REST** disponibles en el backend. Todos respond
 |--------|------|--------|--------|
 | POST | `/api/auth/login` | auth | Iniciar sesion (setea cookie httpOnly) |
 | POST | `/api/auth/registro` | auth | Registrar usuario nuevo (rol Cliente) |
+| POST | `/api/auth/google` | auth | Iniciar sesion o registrar con un ID token de Google (rol Cliente) |
 | POST | `/api/auth/logout` | auth | Limpiar cookie httpOnly |
 | GET | `/api/auth/sesion` | auth | Validar token y devolver usuario actual |
 | GET | `/api/clientes` | Clientes | Listar (tabla `Roles`) |
@@ -65,7 +66,7 @@ Documentacion de los **endpoints REST** disponibles en el backend. Todos respond
 
 > **No existen** endpoints para: `Usuarios_Reservas`, `Usuarios_Vehiculos` (tablas sin CRUD en backend).
 
-> **Rutas publicas:** `POST /auth/login`, `POST /auth/registro`, `POST /auth/logout`, los `GET` de catalogo (`vehiculos`, `colores`, `estaciones-carga`, `servicios-tecnicos`, `vehiculos-colores`), `POST /reservas` y el chatbot. **Todo lo demas requiere JWT de administrador**: `Usuarios`, `Clientes`, mutaciones del catalogo y `GET|PUT|DELETE /reservas`. El token va en `Authorization: Bearer <token>` (movil) o en la cookie httpOnly `quantum_token` (web); si falta o es invalido la API responde `401` y si el rol no es admin responde `403`. El rol se vuelve a consultar en la BD en cada endpoint admin.
+> **Rutas publicas:** `POST /auth/login`, `POST /auth/registro`, `POST /auth/google`, `POST /auth/logout`, los `GET` de catalogo (`vehiculos`, `colores`, `estaciones-carga`, `servicios-tecnicos`, `vehiculos-colores`), `POST /reservas` y el chatbot. **Todo lo demas requiere JWT de administrador**: `Usuarios`, `Clientes`, mutaciones del catalogo y `GET|PUT|DELETE /reservas`. El token va en `Authorization: Bearer <token>` (movil) o en la cookie httpOnly `quantum_token` (web); si falta o es invalido la API responde `401` y si el rol no es admin responde `403`. El rol se vuelve a consultar en la BD en cada endpoint admin.
 
 ---
 
@@ -125,6 +126,19 @@ Crea un usuario nuevo **siempre con el rol Cliente** (busca el rol por nombre en
 ```
 
 **Respuesta (201):** igual que `POST /api/auth/login` (el `body` trae `token` y `usuario` con `id_rol` y `rol`).
+
+### POST `/api/auth/google`
+
+Valida en el backend el ID token emitido por Google Identity Services. Si el correo ya existe,
+inicia sesion; si no existe, crea un usuario con rol `Cliente` y una contrasena aleatoria no
+utilizable por el usuario. El backend setea la misma cookie httpOnly `quantum_token` del login.
+
+**Body:** `{ "credential": "<ID token de Google>" }`
+
+**Respuesta (200):** igual que `POST /api/auth/login`.
+
+El frontend solo necesita `VITE_GOOGLE_CLIENT_ID`. `GOOGLE_CLIENT_ID` se configura en el
+`.env` del backend; el secreto de cliente nunca debe publicarse en el frontend.
 
 **Errores:**
 - `400` si falta alguno de los 3 campos, el correo no es valido o la contrasena no tiene entre 8 y 72 caracteres. Body: `"Todos los campos son obligatorios"` / `"El correo ingresado no es valido"` / `"La contraseña debe tener entre 8 y 72 caracteres"`.
@@ -245,7 +259,7 @@ Campos de la tabla `Reservas`: `Fecha_Reserva` (date), `Estado`, `nombres`, `ape
 - **bcrypt** con coste **10**; si un hash viejo tiene menos coste se rehashea al iniciar sesion.
 - **Helmet** activo (CSP desactivada porque la API no sirve HTML) y `X-Powered-By` deshabilitado.
 - **CORS**: solo se permite leer desde los origenes de `CORS_ORIGINS` (en produccion es obligatorio) y se aceptan credenciales (`credentials: 'include'`). Las peticiones sin `Origin` (movil, curl) pasan.
-- **Rate limit** por IP: **300 req/15 min** en `/api`, **6 intentos fallidos/15 min** en `/auth/login` (los exitosos no cuentan y reinician el contador), **20/15 min** en `/auth/registro`, **30/min** en `/chatbot`. Los contadores se guardan en la tabla `Rate_Limits` (compartida entre instancias, con claves separadas para login y registro); `TRUST_PROXY` es configurable.
+- **Rate limit** por IP: **300 req/15 min** en `/api`, **6 intentos fallidos/15 min** en `/auth/login` (los exitosos no cuentan y reinician el contador), **20/15 min** en `/auth/registro`, **30/min** en `/chatbot`. `/auth/google` queda protegido por el limite general de `/api`. Los contadores se guardan en la tabla `Rate_Limits` (compartida entre instancias, con claves separadas para login y registro); `TRUST_PROXY` es configurable.
 - **Body maximo 100 KB** (`express.json` y `urlencoded`).
 - **Errores 500** responden `"Error interno del servidor"` sin detalle; los `4xx` si devuelven el mensaje de validacion.
 - Los endpoints de escritura del catalogo, `Usuarios`, `Clientes` y `GET|PUT|DELETE /reservas` requieren **admin** (`403` si el rol no es administrador). El rol se consulta en la BD en cada request, no se toma solo del JWT.
@@ -325,6 +339,7 @@ Respuesta:
 - **Envia la cookie httpOnly `quantum_token`** con `credentials: 'include'`; el token ya no se guarda en `localStorage` y un `401` (salvo login/registro) dispara el evento de sesion expirada.
 - Llamadas (via `services/*Service.ts`): `/auth/login`, `/auth/registro` (registro publico, rol Cliente), `/usuarios` (GET, POST para crear usuarios admin, DELETE para eliminar), `/clientes` (roles para el combobox del admin), `/vehiculos`, `/estaciones-carga`, `/servicios-tecnicos`, `/colores` y `POST /reservas` (crear reserva). En caso de fallo o array vacio devuelven **listas vacias** (no caen a mocks).
 - **Registro**: el backend devuelve `{token, usuario}`, pero el web **no lo guarda** (`AuthProvider.registrar()` descarta la sesion): tras crear la cuenta muestra un mensaje de "Registro exitoso" y el usuario inicia sesion manualmente (decision en `docs/Decisiones-tecnicas.md`, item 11).
+- **Google**: `LoginModal.tsx` carga Google Identity Services, muestra el boton oficial con el icono de Google en login y registro, y `authService.iniciarSesionConGoogle()` envia el `credential` a `/auth/google`. El resultado usa la cookie JWT normal y actualiza `AuthProvider`.
 - **Rutas en auto (web)**: no pasan por el backend. `services/rutasService.ts` consulta OSRM Table (`/table/v1/driving`, `sources=0`, `annotations=duration`) para elegir el destino accesible con menor tiempo de viaje entre los lugares filtrados, y Route (`/route/v1/driving`, GeoJSON) para dibujar el recorrido. `VITE_OSRM_URL` permite cambiar de servidor. Si falla, muestra error sin linea recta de respaldo.
 
 ---

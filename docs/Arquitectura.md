@@ -80,7 +80,7 @@ HTTP request
 | `middleware/errors.ts` | Fabrica de errores con `statusCode` opcional |
 | `red/respuestas.ts` | Sobre de respuesta `success`/`error` |
 | `red/errors.ts` | Middleware global que captura `next(error)` y responde |
-| `modulos/auth/` | Login/registro/sesion (JOIN Usuarios+Roles, bcrypt 10, JWT 8h) |
+| `modulos/auth/` | Login/registro/Google/sesion (JOIN Usuarios+Roles, bcrypt 10, JWT 8h) |
 | `modulos/Usuarios/` | CRUD Usuarios **solo admin** (bcrypt 10, respuestas sin hash) |
 | `modulos/Vehiculos/` | CRUD Vehiculos |
 | `modulos/Estaciones_Carga/` | CRUD Estaciones_Carga |
@@ -179,6 +179,7 @@ Los errores se loguean con `red/errors.ts` (`console.log('[error]', err)`) y res
 #### Modulo `auth`
 - `POST /login`: busca por `correo`, hace JOIN `Usuarios INNER JOIN Roles` para obtener `rol` (el `Nombre` del rol), compara la contrasena con `bcrypt.compare` (hash falso cuando no hay usuario, para igualar tiempos), rehashea si el coste es menor a 10, devuelve `{ token, usuario }` (sin el hash) y setea la cookie httpOnly.
 - `POST /registro`: crea el usuario siempre con rol Cliente, hashea con bcrypt 10 antes de chequear duplicados y devuelve `{ token, usuario }`. Responde `409` generico si el correo ya existe.
+- `POST /google`: recibe el ID token de Google Identity Services, valida firma, audiencia y correo verificado con `google-auth-library`, busca el correo existente o crea un usuario Cliente con una contrasena aleatoria y devuelve `{ token, usuario }` con la misma cookie httpOnly.
 - `POST /logout`: limpia la cookie `quantum_token`.
 - `GET /sesion`: revalida el JWT (header o cookie) contra la BD (`auth.autenticar`) y devuelve `{ usuario }` actualizado.
 

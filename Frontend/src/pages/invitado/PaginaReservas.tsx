@@ -39,7 +39,7 @@ export default function PaginaReservas({ vehiculoInicial }: PaginaReservasProps)
   const formularioValido = Boolean(
     formulario.nombres.trim() &&
       formulario.apellidos.trim() &&
-      /^\d{7,11}$/.test(formulario.ci.trim()) &&
+      /^\d{6,10}$/.test(formulario.ci.trim()) &&
       formulario.modelo,
   )
 
@@ -220,7 +220,7 @@ export default function PaginaReservas({ vehiculoInicial }: PaginaReservasProps)
           <button
             className="boton boton--primario boton--completo"
             style={{ padding: '16px' }}
-            disabled={cargandoReserva || !formularioValido}
+            disabled={cargandoReserva}
             onClick={() => void revisarReserva()}
           >
             <CalendarCheck size={18} />

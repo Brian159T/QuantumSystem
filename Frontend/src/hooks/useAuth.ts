@@ -6,10 +6,12 @@ export interface AuthContextType {
   token: string | null
   cargandoLogin: boolean
   cargandoRegistro: boolean
+  cargandoGoogle: boolean
   errorLogin: string | null
   errorRegistro: string | null
   iniciarSesion: (credenciales: Credenciales) => Promise<boolean>
   registrar: (datos: DatosRegistro) => Promise<boolean>
+  iniciarSesionConGoogle: (credential: string) => Promise<boolean>
   cerrarSesion: () => void
   esInvitado: boolean
   esCliente: boolean

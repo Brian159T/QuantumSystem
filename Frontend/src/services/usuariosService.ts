@@ -12,8 +12,9 @@ interface UsuarioApi {
 export interface DatosNuevoUsuario {
   nombre_usuario: string
   correo: string
-  contrasena: string
+  contrasena?: string
   id_rol: number
+  usar_google?: boolean
 }
 
 function adaptar(usuario: UsuarioApi): UsuarioAdministracion {

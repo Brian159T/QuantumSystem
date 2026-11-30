@@ -1791,6 +1791,35 @@
     min-height: 480px;
   }
 
+  .casilla-google {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--borde-claro);
+    border-radius: 12px;
+    background: var(--superficie);
+    cursor: pointer;
+  }
+
+  .casilla-google input {
+    margin-top: 3px;
+    accent-color: var(--verde);
+  }
+
+  .casilla-google span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .casilla-google small {
+    color: var(--texto-suave);
+    font-size: 11px;
+  }
+
   .hero__contenido {
     padding: 80px 28px;
   }
