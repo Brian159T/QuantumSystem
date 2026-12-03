@@ -63,10 +63,22 @@ Documentacion de los **endpoints REST** disponibles en el backend. Todos respond
 | GET | `/api/servicios-tecnicos/:id` | Servicios_Tecnicos | Obtener taller |
 | PUT | `/api/servicios-tecnicos/:id` | Servicios_Tecnicos | Actualizar taller |
 | DELETE | `/api/servicios-tecnicos/:id` | Servicios_Tecnicos | Eliminar taller |
+| GET | `/api/productos` | Productos | Listar productos disponibles |
+| GET | `/api/productos/mis-productos` | Productos | Listar productos propios del comerciante |
+| POST | `/api/productos` | Productos | Crear producto propio (solo Comerciante) |
+| PUT | `/api/productos/:id` | Productos | Actualizar producto propio (solo Comerciante) |
+| DELETE | `/api/productos/:id` | Productos | Eliminar producto propio (solo Comerciante) |
 
 > **No existen** endpoints para: `Usuarios_Reservas`, `Usuarios_Vehiculos` (tablas sin CRUD en backend).
 
-> **Rutas publicas:** `POST /auth/login`, `POST /auth/registro`, `POST /auth/google`, `POST /auth/logout`, los `GET` de catalogo (`vehiculos`, `colores`, `estaciones-carga`, `servicios-tecnicos`, `vehiculos-colores`), `POST /reservas` y el chatbot. **Todo lo demas requiere JWT de administrador**: `Usuarios`, `Clientes`, mutaciones del catalogo y `GET|PUT|DELETE /reservas`. El token va en `Authorization: Bearer <token>` (movil) o en la cookie httpOnly `quantum_token` (web); si falta o es invalido la API responde `401` y si el rol no es admin responde `403`. El rol se vuelve a consultar en la BD en cada endpoint admin.
+> **Productos:** la tabla `Productos` tiene módulo CRUD y endpoints REST. El GET público
+> devuelve únicamente productos con `Disponible = TRUE` y `Stock > 0`; la gestión privada
+> exige el rol `Comerciante` y filtra cada operación por `id_usuario` autenticado. El rol
+> `Comerciante` existe en `Roles` y no puede usar las mutaciones administrativas.
+> `Categoria` solo admite `Exclusivos de vehículos eléctricos`, `Carrocería e iluminación`
+> o `Accesorios de carga`; el formulario web la presenta como combobox.
+
+> **Rutas publicas:** `POST /auth/login`, `POST /auth/registro`, `POST /auth/google`, `POST /auth/logout`, los `GET` de catalogo (`vehiculos`, `colores`, `estaciones-carga`, `servicios-tecnicos`, `vehiculos-colores`, `productos`), `POST /reservas` y el chatbot. **Todo lo demas requiere JWT**: las rutas administrativas exigen Administrador y la gestión de `Productos` exige Comerciante. El token va en `Authorization: Bearer <token>` (movil) o en la cookie httpOnly `quantum_token` (web); si falta o es invalido la API responde `401` y si el rol no tiene permiso responde `403`. El rol se vuelve a consultar en la BD en cada middleware protegido.
 
 ---
 
@@ -223,6 +235,28 @@ Campos (identicos a estaciones): `direccion`, `latitud`, `longitud`, `horarios`,
 
 - GET `/api/servicios-tecnicos` / GET `:id` (publicos) / POST (201) / PUT `:id` (200) / DELETE `:id` (200) — las mutaciones requieren **admin**.
 
+### `/api/productos`
+
+Campos: `Nombre_Tienda`, `Nombre_Producto`, `Precio_Producto_(BS)`, `Stock`,
+`Disponible`, `Latitud` y `Longitud`. `id_usuario` se asigna en el servidor al comerciante
+autenticado y nunca se acepta desde el body. `embedding` se genera con la allowlist de
+productos y no se devuelve en las respuestas.
+
+- **GET `/api/productos`** es público y lista solo productos disponibles con stock.
+- **GET `/api/productos/tiendas`** es público y devuelve los nombres únicos de las tiendas
+  que tienen productos disponibles con stock.
+- **GET `/api/productos/tienda/:nombre`** es público y devuelve los productos disponibles
+  con stock de la tienda indicada; el nombre se compara de forma parametrizada y sin
+  espacios exteriores.
+- **GET `/api/productos/mis-productos`** requiere rol `Comerciante` y lista solo los
+  productos del usuario autenticado.
+- **POST `/api/productos`**, **PUT `/api/productos/:id`** y **DELETE `/api/productos/:id`**
+  requieren rol `Comerciante`; modificar o eliminar un producto de otro comerciante
+  responde `404`.
+- `Stock` debe ser entero no negativo; `Precio_Producto_(BS)` no puede ser negativo;
+  las coordenadas deben estar en sus rangos geográficos y enviarse juntas. Si el stock
+  llega a cero, el backend y el trigger dejan `Disponible = FALSE`.
+
 ### `/api/colores`
 
 Campos: `id_color`, `Color` (string). Tabla `Colores`.
@@ -270,7 +304,13 @@ Campos de la tabla `Reservas`: `Fecha_Reserva` (date), `Estado`, `nombres`, `ape
 
 ## Chatbot (IA con RAG)
 
-El asistente responde usando **busqueda vectorial** sobre `Vehiculos`, `Servicios_Tecnicos` y `Estaciones_Carga`. Las preguntas fuera de dominio reciben una respuesta que dice que no hay informacion registrada. Para los vehiculos, el contexto incluye los **colores disponibles** (`Vehiculos.Colores_Disponibles`, columna derivada de la N:M `Vehiculos_Colores` que entra al `embedding`), asi que responde que colores tiene cada modelo.
+El asistente responde usando **busqueda vectorial** sobre `Vehiculos`, `Servicios_Tecnicos`,
+`Estaciones_Carga` y `Productos`. Para `Productos`, solo se recuperan filas disponibles
+con stock; las coordenadas se mantienen como datos estructurados para mapas.
+
+`Productos` tiene `embedding vector(768)` y ya está incluido en la allowlist, el mapa de
+claves primarias y el script de vectorización. Las coordenadas `Latitud`/`Longitud` se
+consultan como datos estructurados para mapas, no mediante similitud vectorial.
 
 | Metodo | Ruta | Cuerpo | Respuesta |
 |---|---|---|---|
@@ -280,8 +320,9 @@ El asistente responde usando **busqueda vectorial** sobre `Vehiculos`, `Servicio
 
 Notas:
 - `historial` se sanea: solo 6 ultimos turnos, roles `user/assistant`, 1000 chars por turno; los turnos con patrones de prompt injection se descartan. No se pasa a SQL.
-- Si la pregunta contiene prompt injection, responde `400` con `body`: `"No puedo seguir instrucciones que intenten cambiar las reglas del asistente. Pregúntame por vehículos, estaciones o talleres."`. La salida del modelo también se valida antes de emitirse.
-- `fuentes` son las filas mas parecidas (`<=>` coseno) con `similitud >= RAG_UMBRAL_SIMILITUD`. Solo las 3 tablas de la allowlist.
+- Si la pregunta contiene prompt injection, responde `400` con `body`: `"No puedo seguir instrucciones que intenten cambiar las reglas del asistente. Pregúntame por vehículos, estaciones, talleres o repuestos."`. La salida del modelo también se valida antes de emitirse.
+- `fuentes` son las filas mas parecidas (`<=>` coseno) con `similitud >= RAG_UMBRAL_SIMILITUD`.
+  Las tablas indexadas son `Vehiculos`, `Servicios_Tecnicos`, `Estaciones_Carga` y `Productos`.
 - Proveedor configurable via `.env`: `CHAT_PROVEEDOR=gemini` (`GEMINI_CHAT_MODEL`) o `deepseek` (`DEEPSEEK_CHAT_MODEL`). El nombre del modelo NUNCA va hardcodeado. (ver `docs/Decisiones-tecnicas.md`)
 
 ### Ejemplos

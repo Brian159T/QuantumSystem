@@ -43,6 +43,7 @@ const COLUMNAS_POR_TABLA: Record<string, string[]> = {
     ],
     Servicios_Tecnicos: ['direccion', 'horarios', 'Estado', 'latitud', 'longitud'],
     Estaciones_Carga: ['direccion', 'horarios', 'Estado', 'latitud', 'longitud'],
+    Productos: ['Nombre_Tienda', 'Nombre_Producto', 'Categoria', 'Precio_Producto_(BS)', 'Stock', 'Disponible'],
 };
 
 // Denylist: segunda capa de defensa sobre el texto ya armado, por si

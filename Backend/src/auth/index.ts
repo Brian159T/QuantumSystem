@@ -97,6 +97,11 @@ function esAdministrador(usuario: UsuarioToken | undefined): boolean {
     return rol === 'administrador' || rol === 'admin';
 }
 
+function esComerciante(usuario: UsuarioToken | undefined): boolean {
+    if (!usuario) return false;
+    return String(usuario.rol || '').trim().toLowerCase() === 'comerciante';
+}
+
 async function rolEnBase(idUsuario: number): Promise<{ id_rol: number; rol: string } | null> {
     if (!Number.isInteger(idUsuario) || idUsuario <= 0) return null;
     const filas = await dbPg.ejecutar(
@@ -161,14 +166,46 @@ async function soloAdmin(req: Request, res: Response, next: NextFunction): Promi
     }
 }
 
+async function soloComerciante(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+        const delToken = usuarioActual(req) || decodificar(req);
+        const actual = await rolEnBase(Number(delToken.id_usuario));
+
+        if (!actual) {
+            throw error('La sesion ya no es valida', 401);
+        }
+
+        const usuario: UsuarioToken = {
+            ...delToken,
+            id_rol: Number(actual.id_rol),
+            rol: String(actual.rol),
+        };
+        (req as any).user = usuario;
+
+        if (!esComerciante(usuario)) {
+            throw error('Solo un comerciante puede gestionar repuestos', 403);
+        }
+
+        next();
+    } catch (err) {
+        if (esSesionInvalida(err)) {
+            responderSesionInvalida(req, res);
+            return;
+        }
+        next(err);
+    }
+}
+
 export default {
     asignarToken,
     verificarToken,
     decodificar,
     autenticar,
     soloAdmin,
+    soloComerciante,
     usuarioActual,
     esAdministrador,
+    esComerciante,
     establecerCookie,
     limpiarCookie,
 };
@@ -178,8 +215,10 @@ export {
     verificarToken,
     autenticar,
     soloAdmin,
+    soloComerciante,
     usuarioActual,
     esAdministrador,
+    esComerciante,
     establecerCookie,
     limpiarCookie,
 };

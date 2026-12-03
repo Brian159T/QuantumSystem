@@ -71,6 +71,11 @@ export default function (dbInyectada?: any) {
             throw error('El rol ingresado no es valido', 400);
         }
 
+        const rol = await db.query('Roles', { id_rol: idRol });
+        if (!rol) {
+            throw error('El rol ingresado no existe', 400);
+        }
+
         validarNombre(nombre);
         const contrasenaPersistida = usarGoogle
             ? randomBytes(48).toString('hex')
@@ -111,6 +116,13 @@ export default function (dbInyectada?: any) {
             (!Number.isInteger(usuario.id_rol) || usuario.id_rol <= 0)
         ) {
             throw error('El rol ingresado no es valido', 400);
+        }
+
+        if (usuario.id_rol !== undefined) {
+            const rol = await db.query('Roles', { id_rol: usuario.id_rol });
+            if (!rol) {
+                throw error('El rol ingresado no existe', 400);
+            }
         }
 
         if (typeof body?.contrasena === 'string' && body.contrasena) {

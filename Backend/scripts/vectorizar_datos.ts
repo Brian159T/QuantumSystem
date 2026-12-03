@@ -63,6 +63,7 @@ const TABLAS: Tabla[] = [
     { tabla: 'Vehiculos', pk: 'id_vehiculo' },
     { tabla: 'Servicios_Tecnicos', pk: 'id_servicio' },
     { tabla: 'Estaciones_Carga', pk: 'id_estacion' },
+    { tabla: 'Productos', pk: 'id_Productos' },
 ];
 
 // ---------- Metodo estandar: Gemini (semantico) ----------

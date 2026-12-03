@@ -27,5 +27,5 @@ export interface UsuarioAdministracion {
   name: string
   email: string
   id_rol: number
-  role: 'Usuario' | 'Administrador'
+  role: 'Usuario' | 'Cliente' | 'Comerciante' | 'Administrador'
 }

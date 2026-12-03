@@ -21,6 +21,7 @@ import reservas from './modulos/Reservas/rutas';
 import vehiculosColores from './modulos/Vehiculos_Colores/rutas';
 import chatbot from './modulos/Chatbot/rutas';
 import reportes from './modulos/Reportes/rutas';
+import productos from './modulos/Productos/rutas';
 
 const app = express();
 
@@ -181,6 +182,7 @@ app.use('/api/reservas', reservas);
 app.use('/api/vehiculos-colores', vehiculosColores);
 app.use('/api/chatbot', chatbot);
 app.use('/api/reportes', reportes);
+app.use('/api/productos', productos);
 
 app.use(manejadorErrores);
 

@@ -15,6 +15,7 @@ export interface AuthContextType {
   cerrarSesion: () => void
   esInvitado: boolean
   esCliente: boolean
+  esComerciante: boolean
   esAdministrador: boolean
 }
 

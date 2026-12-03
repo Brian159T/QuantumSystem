@@ -2023,3 +2023,182 @@
     padding-bottom: 0;
   }
 }
+
+/* ---------- Gestion de repuestos (comerciante) ---------- */
+.gestion-productos {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.gestion-productos__campos {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.gestion-productos__formulario {
+  margin-bottom: 0;
+}
+
+.gestion-productos .gestion-productos__campos {
+  margin-top: 0;
+  padding: 20px 0 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.gestion-productos .campo__entrada {
+  color: #1c1c1c;
+  border-bottom-color: rgba(0, 0, 0, 0.28);
+}
+
+.gestion-productos .campo__entrada:focus {
+  border-bottom-color: #1c1c1c;
+  box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.45);
+}
+
+.gestion-productos__disponible {
+  align-self: center;
+  min-height: 52px;
+}
+
+.gestion-productos__acciones-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.productos-gestion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: 20px;
+}
+
+.producto-gestion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+  box-shadow: 0 8px 18px rgba(0, 20, 16, .1);
+}
+
+.producto-gestion-card__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.producto-gestion-card__encabezado strong,
+.producto-gestion-card__encabezado small {
+  display: block;
+}
+
+.producto-gestion-card__encabezado strong {
+  color: #1c1c1c;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.producto-gestion-card__encabezado small {
+  margin-top: 5px;
+  color: #1c1c1c;
+  font-size: 12px;
+}
+
+.producto-gestion-card__datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.producto-gestion-card__datos div:last-child {
+  grid-column: 1 / -1;
+}
+
+.producto-gestion-card__dato span,
+.producto-gestion-card__dato strong {
+  display: block;
+}
+
+.producto-gestion-card__dato {
+  min-width: 0;
+  padding: 0 0 9px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.28);
+}
+
+.producto-gestion-card__dato span {
+  margin-bottom: 5px;
+  color: #53645e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.producto-gestion-card__dato strong {
+  color: #1c1c1c;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.producto-gestion-card__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde-claro);
+}
+
+.espacio-privado .producto-gestion-card .insignia {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, .42);
+  border-color: #000;
+  color: #1c1c1c;
+}
+
+.espacio-privado .producto-gestion-card .boton {
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
+  border-color: #000;
+  background: #fff;
+  color: #1c1c1c;
+}
+
+.espacio-privado .producto-gestion-card .boton:hover {
+  background: #e8efe8;
+  border-color: #000;
+  color: #1c1c1c;
+}
+
+.espacio-privado .producto-gestion-card .boton--peligro {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+.espacio-privado .producto-gestion-card .boton--peligro:hover {
+  background: rgba(220, 38, 38, .12);
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.gestion-productos__girando { animation: gestion-productos-giro 1s linear infinite; }
+
+@media (max-width: 1050px) {
+  .productos-gestion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .productos-gestion-grid { grid-template-columns: 1fr; gap: 14px; }
+}
+
+@keyframes gestion-productos-giro { to { transform: rotate(360deg); } }

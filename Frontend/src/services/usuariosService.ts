@@ -18,12 +18,13 @@ export interface DatosNuevoUsuario {
 }
 
 function adaptar(usuario: UsuarioApi): UsuarioAdministracion {
+  const role = usuario.rol ?? (usuario.id_rol === 1 ? 'Administrador' : usuario.id_rol === 2 ? 'Cliente' : 'Comerciante')
   return {
     id: usuario.id_usuario,
     name: usuario.nombre_usuario,
     email: usuario.correo,
     id_rol: usuario.id_rol,
-    role: usuario.id_rol === 1 ? 'Administrador' : 'Usuario',
+    role: role as UsuarioAdministracion['role'],
   }
 }
 

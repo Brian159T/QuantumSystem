@@ -2,6 +2,13 @@
 
 **Alcance:** SPA `Frontend/` (la app web, independiente de la app movil `Mobile/`). Este informe describe la arquitectura desde la perspectiva del flujo real: **que pasa desde que el usuario hace una accion en la interfaz hasta que la respuesta se pinta en pantalla.**
 
+> **Estado consolidado:** la navegación, el combobox de categorías y el CRUD web del rol
+> `Comerciante` se detallan en `docs/Productos-comerciante.md`.
+
+> **Actualización diciembre de 2026:** la navegación reconoce `Comerciante` como un
+> usuario con las pestañas de Cliente más `Gestión de Repuestos`; la nueva pantalla usa
+> `productosService.ts` y el CRUD protegido del backend.
+
 > ⚠️ **Actualizado nov 2026:** `apiClient` envia el token en cookie httpOnly `quantum_token` con `credentials: 'include'` y revalida la sesion contra `GET /api/auth/sesion` al montar la app (se cierra solo en `401`). Los apartados que hablan de `Authorization: Bearer` o de "el token JWT nunca se envia" son **historicos**. Estado vigente: `docs/Api.md`, secciones "Autenticacion" y "Seguridad de la API".
 
 > 🎨 **Inicio invitado y estaciones del cliente (nov 2026):** las 3 cards del catálogo usan `Equte volante.png`, `Pantalla nexus plus.png` y `E4 Montanero botones.png` con textos de confort/pantalla; el bloque "Imagina el camino que viene" reproduce `video dentro del auto2.mp4` en loop y a ancho completo, y el video de carga pasó a `carga electrica2.mp4`. Las tarjetas "Estaciones cerca / Puntos libres / Operativas" del cliente usan el mismo relleno `#9DB69D`, borde blanco y radio 12px que las tarjetas de estación. Detalle en `docs/Funcionalidades.md` y `docs/Arquitectura.md`.

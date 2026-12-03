@@ -12,8 +12,14 @@ export function esCliente(usuario: Usuario | null): boolean {
   const rol = usuario.rol?.toLowerCase() ?? ''
   return (
     rol.includes('client') ||
+    rol.includes('comerciante') ||
     rol.includes('usuario') ||
     rol.includes('user') ||
     usuario.id_rol === 2
   )
+}
+
+export function esComerciante(usuario: Usuario | null): boolean {
+  if (!usuario || esAdministrador(usuario)) return false
+  return usuario.rol?.trim().toLowerCase() === 'comerciante'
 }

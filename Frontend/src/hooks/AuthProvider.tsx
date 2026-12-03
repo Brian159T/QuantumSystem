@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Credenciales, DatosRegistro } from '../types/Usuario'
 import * as authService from '../services/authService'
-import { esAdministrador, esCliente } from '../utils/roles'
+import { esAdministrador, esCliente, esComerciante } from '../utils/roles'
 import {
   EVENTO_SESION_EXPIRADA,
   guardarSesion,
@@ -114,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         cerrarSesion,
         esInvitado: !usuario,
         esCliente: esCliente(usuario),
+        esComerciante: esComerciante(usuario),
         esAdministrador: esAdministrador(usuario),
       }}
     >

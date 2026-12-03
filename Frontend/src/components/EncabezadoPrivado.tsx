@@ -12,6 +12,7 @@ const CONTENIDO: Record<string, { titulo: string; acento: string; descripcion: s
   emergencias: { titulo: 'Asistencia a tu', acento: 'alcance.', descripcion: 'Accede a los contactos y las opciones de asistencia en el camino.' },
   panel: { titulo: 'Una visión.', acento: 'Todo Quantum.', descripcion: 'Consulta los indicadores y accede a la gestión de la plataforma.' },
   usuarios: { titulo: 'Personas que nos', acento: 'conectan.', descripcion: 'Busca, crea y administra las cuentas y sus roles desde un mismo espacio.' },
+  'gestion-repuestos': { titulo: 'Gestiona tus', acento: 'repuestos.', descripcion: 'Administra tu catálogo, stock y disponibilidad desde un mismo espacio.' },
 }
 
 export default function EncabezadoPrivado({ pantalla, administrador }: Props) {

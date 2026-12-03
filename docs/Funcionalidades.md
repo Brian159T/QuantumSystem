@@ -70,6 +70,7 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 | **Invitado** (sin login) | `esInvitado` | Usuario sin cuenta; ve catalogo, vehiculos y reservas |
 | **Cliente** / usuario con vehiculo electrico | `esCliente` | Usuario logueado con rol Cliente: carga, talleres, emergencias |
 | **Administrador** | `esAdministrador` | Usuario logueado con rol Administrador: panel y gestion de usuarios |
+| **Comerciante** | `esComerciante` + `esCliente` | Usa las pestañas del Cliente y gestiona únicamente sus propios repuestos |
 
 ---
 
@@ -151,6 +152,39 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 - **Web (sept/oct 2026)**: lista real desde `GET /usuarios` (sin campos inventados; el rol se deriva de `id_rol`), **crear** usuario via `POST /usuarios` (nombre, correo, contrasena y rol elegido en un **combobox cargado desde `GET /clientes`**, la tabla `Roles`, para que el administrador escoja el rol) y **eliminar** via `DELETE /usuarios/:id`, ambos con refresco de la lista tras la operacion. **Buscar** por nombre/correo y **filtrar por rol**.
 - **Suspender/reactivar se quitaron** en el web: la tabla `Usuarios` no tiene campo de estado para persistirlo (no se debe simular).
 - Movil: sigue siendo CRUD **mock** (`INITIAL_USERS`).
+
+### 3.3 Productos del Comerciante
+
+- La tabla PostgreSQL `Productos` ya existe con tienda, producto, categoría, precio en
+  bolívares, stock, disponibilidad, latitud, longitud y `embedding vector(768)`. La
+  categoría se selecciona en un combobox y solo admite `Exclusivos de vehículos eléctricos`,
+  `Carrocería e iluminación` o `Accesorios de carga`.
+- Cuando `Stock = 0`, el trigger de la base fuerza `Disponible = FALSE`; la interfaz
+  puede representarlo como “No”.
+- El formulario web, el listado, la edición, la eliminación y el filtro de stock están
+  conectados a la API real; cada comerciante ve y modifica únicamente sus productos.
+- El chatbot consulta `Productos` mediante la allowlist y recupera únicamente productos
+  disponibles con stock. Las coordenadas están listas para una futura vista de mapa y
+  deben usarse mediante consultas estructuradas.
+
+### 3.4 Catálogo dinámico de Repuestos (Cliente y Comerciante)
+
+- La pestaña `Repuestos` está disponible para Cliente y Comerciante y consulta productos
+  reales desde PostgreSQL; no utiliza el catálogo estático anterior.
+- El selector de tiendas se carga desde `GET /api/productos/tiendas`, elimina duplicados y
+  solo incluye tiendas con productos `Disponible = TRUE` y `Stock > 0`.
+- Al seleccionar una tienda, la página consulta `GET /api/productos/tienda/:nombre`, limpia
+  inmediatamente los productos de la tienda anterior y actualiza las cards sin recargar.
+- Las categorías se obtienen del campo `Categoria` y se agrupan dinámicamente; no se
+  muestran categorías sin productos disponibles.
+- Cada card contiene exclusivamente el espacio reservado o imagen del repuesto, su nombre
+  y su precio en bolívares. Las cards mantienen tres columnas en pantallas grandes y son
+  responsivas.
+- Las imágenes se resuelven por nombre y categoría desde
+  `Frontend/assets/Imagenes productos/`, usando normalización de mayúsculas, tildes,
+  espacios y extensión. Las imágenes originales no se renombraron ni modificaron.
+- Estados implementados: carga de tiendas, carga de productos, selección pendiente, sin
+  tiendas, tienda sin productos y error de comunicación.
 
 ---
 
@@ -249,6 +283,7 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 | C3 | Fotos del catalogo de vehiculos | Requiere añadir `imagen_url` a `Vehiculos` (o tabla `Vehiculo_Imagenes`). Seguir **plan de Gestion de Imagenes** (`docs/Decisiones-tecnicas.md` §9 y `docs/Arquitectura.md` §7) |
 | C4 | Estados de carga / vacio / error con spinner | Web y movil |
 | C5 | Despliegue (Supabase → Render → Vercel) | Ver roadmap seccion 6 de `docs/Decisiones-tecnicas.md` |
+| C7 | Rol Comerciante y productos | **Parcialmente hecho**: rol, permisos, CRUD web, propiedad y RAG implementados; queda conectar el mapa de tiendas |
 | C6 | Grafana y predicción de reservas | Parcial. Grafana OSS y paneles web están integrados; el administrador puede descargar reportes PDFMake con tablas de PostgreSQL e interpretación. Siguen pendientes salud del backend, eventos de estaciones/talleres y regresión lineal. Ver [Plan de Grafana](Plan-Grafana.md) |
 
 ### 6.4 Hecho (referencia)
@@ -262,8 +297,11 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 
 ### Actualización final — noviembre de 2026
 
-- **Catálogo web de repuestos para Cliente**: se añadió la pestaña `Repuestos` junto a Inicio, Carga, Talleres y Emergencias. La vista inicial está en `Frontend/src/pages/cliente/PaginaRepuestos.tsx` y organiza 28 repuestos en tres categorías: eléctricos, carrocería e iluminación, y accesorios de carga.
-- Cada repuesto muestra nombre, función cuando fue proporcionada, demanda estimada, tienda inicial `Quantum Repuestos`, precio `Consultar` e icono representativo. Cada card incluye además un espacio vacío reservado para incorporar posteriormente la imagen real del repuesto.
-- El catálogo inicial es local de la interfaz web; todavía no existe tabla ni endpoint de repuestos en el backend. La integración con datos persistidos, precios, tiendas e imágenes reales queda pendiente.
+- **Catálogo web dinámico de repuestos para Cliente y Comerciante**: la pestaña `Repuestos`
+  consulta tiendas y productos reales mediante `/api/productos/tiendas` y
+  `/api/productos/tienda/:nombre`, agrupa por categoría y muestra precio en Bs.
+- Las cards dejaron de mostrar función, demanda, tienda e iconos auxiliares: ahora muestran
+  únicamente imagen, nombre y precio. Las imágenes se resuelven desde las tres carpetas de
+  `Frontend/assets/Imagenes productos/` mediante `utils/imagenesProductos.ts`.
 - **Autenticación Google en Mobile**: Mobile reutiliza `POST /api/auth/google`, el mismo Client ID público configurado para la web y la misma emisión de JWT. El flujo respeta `View → ViewModel → Model`: `GoogleAuthViewModel` gestiona OAuth, `AuthService` intercambia el `id_token` y `AuthViewModel` guarda usuario/token y expone estados de carga y error.
 - **Presentación privada web**: cliente y administrador usan fondo blanco; las cards mantienen la franja verde, borde negro fino, cards verdes/celestes existentes y espacios reservados para imágenes donde corresponde.

@@ -85,6 +85,7 @@ HTTP request
 | `modulos/Vehiculos/` | CRUD Vehiculos |
 | `modulos/Estaciones_Carga/` | CRUD Estaciones_Carga |
 | `modulos/Servicios_Tecnicos/` | CRUD Servicios_Tecnicos |
+| `modulos/Productos/` | CRUD de productos propios del rol Comerciante; GET público de productos disponibles |
 | `modulos/Colores/` | CRUD Colores |
 | `modulos/Reservas/` | CRUD Reservas (POST con defaults Fecha_Reserva=hoy, Estado='Pendiente') |
 | `modulos/Vehiculos_Colores/` | CRUD N:M Vehiculos↔Colores (listar, por vehiculo, por color, crear, eliminar) |
@@ -106,8 +107,8 @@ Flujo de una peticion: `index.ts` -> `app.ts` (middleware + montaje de rutas) ->
 | `src/middleware/errors.ts` | Fabrica `error(mensaje, codigo)` que crea `Error` con `statusCode`, para lanzar errores con codigo desde cualquier controlador. |
 | `src/auth/index.ts` | Envuelve JWT: `asignarToken` (firma con expiracion), cookie httpOnly `quantum_token`, `autenticar` (header o cookie) y `soloAdmin` (consulta el rol en la BD y exige administrador). |
 | `src/ia/` | **Capa de IA con proveedor intercambiable.** `index.ts` es el selector (lee `CHAT_PROVEEDOR` del `.env`: `gemini` \| `deepseek`) y expone `estado()` para `GET /api/chatbot/estado`. `gemini.ts` y `deepseek.ts` implementan el contrato de `tipos.ts` (que define `Proveedor`, `MensajeConversacion` y el lector SSE compartido `leerSSE`). El nombre del modelo **siempre** viene del `.env`, nunca hardcodeado. |
-| `src/embeddings/index.ts` | Genera vectores de 768 dims para poblar la columna `embedding` al guardar (POST/PUT). Tiene una **allowlist** `COLUMNAS_POR_TABLA` (solo `Vehiculos`, `Servicios_Tecnicos`, `Estaciones_Carga`) y una **denylist** de regex (correo, 7-14 digitos, claves) que aborta el envio de datos personales. Si falta la API key devuelve `null` con warning y **no genera vectores falsos**. |
-| `src/rag/index.ts` | Recuperacion de contexto para el chatbot: vectoriza la pregunta con el mismo embedder, busca por coseno (`<=>`) en las tablas de la allowlist, filtra por umbral y corta en `top_k`, y convierte cada fila en una frase legible con etiquetas en lenguaje natural. Incluye la denylist de prompt injection y serializa cada valor del contexto como texto literal entre comillas (omite valores sospechosos). |
+| `src/embeddings/index.ts` | Genera vectores de 768 dims para poblar la columna `embedding` al guardar (POST/PUT). Tiene una **allowlist** `COLUMNAS_POR_TABLA` para `Vehiculos`, `Servicios_Tecnicos`, `Estaciones_Carga` y `Productos`, además de una **denylist** de regex (correo, 7-14 digitos, claves) que aborta el envio de datos personales. Si falta la API key devuelve `null` con warning y **no genera vectores falsos**. |
+| `src/rag/index.ts` | Recuperacion de contexto para el chatbot: vectoriza la pregunta con el mismo embedder, busca por coseno (`<=>`) en las tablas de la allowlist, filtra por umbral y corta en `top_k`, y convierte cada fila en una frase legible con etiquetas en lenguaje natural. Incluye `Productos` filtrando stock/disponibilidad, la denylist de prompt injection y serializa cada valor del contexto como texto literal entre comillas (omite valores sospechosos). |
 | `src/modulos/Chatbot/` | Combina RAG + IA: `/estado` (proveedor, modelo, si hay clave, si el RAG esta operativo), `/` (respuesta completa con el sobre JSON) y `/stream` (SSE con `X-Accel-Buffering: no` para que los proxies no buffereen). |
 | `scripts/vectorizar_datos.ts` | Script one-off que (re)genera los embeddings de las tablas permitidas; comparte la misma logica y modelo que `src/embeddings`. |
 | Raiz (`package.json`, `tsconfig.json`, `.env.example`) | `npm run dev` = `nodemon --exec ts-node src/index.ts`. `dotenv` esta en `dependencies` (necesario en runtime). |
@@ -525,9 +526,34 @@ Las paginas **no hacen fetch directamente**: consumen hooks custom que envuelven
 
 ### Catálogo web de repuestos
 
-La navegación del rol Cliente incorpora `repuestos` en `Frontend/src/routes/config.ts` y renderiza `PaginaRepuestos` desde `Frontend/src/routes/AppNavigator.tsx`. La pantalla usa datos iniciales locales, componentes `lucide-react` y estilos encapsulados en `diseno-privado.css`. Cada card contempla nombre, función, demanda, precio, tienda, icono de categoría y un contenedor vacío para la futura imagen del repuesto.
+La navegación de Cliente y Comerciante incorpora `repuestos` en
+`Frontend/src/routes/config.ts` y renderiza `PaginaRepuestos` desde
+`Frontend/src/routes/AppNavigator.tsx`. La pantalla consulta el catálogo público persistido
+en PostgreSQL mediante `productosService.ts`, sin datos estáticos.
 
-La arquitectura actual no incluye todavía una entidad `Repuestos` en PostgreSQL ni servicios REST asociados; por eso el catálogo inicial no llama al backend. Cuando se disponga de precios, tiendas e imágenes definitivas, se deberá crear el módulo backend y sustituir la colección local por `service -> hook -> page`.
+El flujo del catálogo es:
+
+```text
+PaginaRepuestos -> productosService -> apiClient -> Productos/rutas.ts -> Productos/controlador.ts -> PostgreSQL
+```
+
+`GET /api/productos/tiendas` devuelve las tiendas únicas con productos disponibles y stock.
+Al seleccionar una tienda, `GET /api/productos/tienda/:nombre` devuelve sus productos
+disponibles. La pantalla agrupa las filas dinámicamente por `Categoria` y muestra estados de
+carga, vacío y error. Cada card pública contiene únicamente el espacio de imagen, el nombre
+y el precio en bolívares.
+
+Las imágenes de repuestos se importan desde
+`Frontend/assets/Imagenes productos/` mediante `Frontend/src/utils/imagenesProductos.ts`.
+El índice de recursos se genera con `import.meta.glob`; la comparación normaliza mayúsculas,
+acentos, espacios y extensión, y contempla alias para diferencias de escritura entre la BD
+y los archivos. La ruta original del recurso no se modifica. Si no existe coincidencia, el
+contenedor de imagen permanece vacío.
+
+La gestión del comerciante continúa usando `PaginaGestionRepuestos.tsx`,
+`productosService.ts` y los endpoints privados con propiedad por `id_usuario`. Su formulario
+usa combobox de repuestos/categorías y sus cards de “Mis repuestos” reutilizan el lenguaje
+visual claro del catálogo, sin alterar el CRUD ni los permisos.
 
 ### Google en Mobile
 

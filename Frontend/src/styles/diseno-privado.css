@@ -1281,6 +1281,44 @@ body:has(#root .aplicacion--administrador.espacio-privado),
   font-size: 13px;
 }
 
+.aplicacion--cliente .contenido__cuerpo .pagina-repuestos--dinamico .pagina-repuestos__selector {
+  display: block;
+  margin: 0 0 24px !important;
+  padding: 18px 20px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+}
+
+.pagina-repuestos__selector .campo__etiqueta {
+  display: block;
+  margin-bottom: 8px;
+  color: #1c1c1c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pagina-repuestos__selector-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagina-repuestos__selector-control .campo__entrada {
+  flex: 1;
+  min-width: 0;
+  background: #fff !important;
+  border: 1px solid #000 !important;
+  border-radius: 10px;
+  color: #1c1c1c !important;
+}
+
+.pagina-repuestos__selector-control svg {
+  flex: 0 0 auto;
+  color: #1c1c1c !important;
+}
+
 .repuestos-seccion {
   margin-top: 36px !important;
 }
@@ -1332,6 +1370,32 @@ body:has(#root .aplicacion--administrador.espacio-privado),
 .repuesto-card__meta strong { color: #1c1c1c; }
 .repuesto-card__precio { color: #1c1c1c; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .repuesto-card__tienda { display: flex; align-items: center; gap: 5px; margin-top: 12px !important; padding-top: 10px; border-top: 1px solid rgba(28, 28, 28, .35); color: #1c1c1c; font-size: 11px; font-weight: 600; }
+
+.repuesto-card--catalogo-dinamico .repuesto-card__contenido {
+  grid-column: 1 / -1;
+}
+
+.repuesto-card--catalogo-dinamico .repuesto-card__imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.repuesto-card--catalogo-dinamico .repuesto-card__imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.repuesto-card--catalogo-dinamico h3 {
+  margin-bottom: 14px !important;
+}
+
+.repuesto-card--catalogo-dinamico .repuesto-card__precio {
+  margin-top: 0;
+}
 
 @media (max-width: 1050px) {
   .repuestos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
