@@ -66,6 +66,35 @@ function cabeceras(clave: string): Record<string, string> {
     };
 }
 
+const ESTADOS_REINTENTABLES = new Set([429, 500, 502, 503, 504]);
+const INTENTOS_GEMINI = 3;
+
+function esperar(milisegundos: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, milisegundos));
+}
+
+// Gemini puede responder 503 durante picos temporales de demanda. Reintentar
+// con espera progresiva evita que un fallo transitorio se muestre como error
+// permanente en el chatbot.
+async function solicitarGemini(
+    direccion: string,
+    opciones: RequestInit
+): Promise<Response> {
+    for (let intento = 1; intento <= INTENTOS_GEMINI; intento += 1) {
+        try {
+            const respuesta = await fetch(direccion, opciones);
+            const puedeReintentar = ESTADOS_REINTENTABLES.has(respuesta.status);
+            if (!puedeReintentar || intento === INTENTOS_GEMINI) return respuesta;
+            await esperar(1000 * intento);
+        } catch (error) {
+            if (intento === INTENTOS_GEMINI) throw error;
+            await esperar(1000 * intento);
+        }
+    }
+
+    throw new Error('No se pudo contactar con Gemini después de varios intentos');
+}
+
 function textoDeEventoGemini(evento: any): string | null {
     const partes = evento?.candidates?.[0]?.content?.parts;
     if (!Array.isArray(partes)) return null;
@@ -110,7 +139,7 @@ const proveedor: Proveedor = {
         const { clave, modelo } = leerConfiguracion();
         if (!clave) throw new Error('Falta API_KEY_GOOGLE_AI_STUDIO en el .env');
 
-        const respuesta = await fetch(url(modelo, false), {
+        const respuesta = await solicitarGemini(url(modelo, false), {
             method: 'POST',
             headers: cabeceras(clave),
             body: JSON.stringify(cuerpo(mensajes, opciones)),
@@ -123,7 +152,7 @@ const proveedor: Proveedor = {
         const { clave, modelo } = leerConfiguracion();
         if (!clave) throw new Error('Falta API_KEY_GOOGLE_AI_STUDIO en el .env');
 
-        const respuesta = await fetch(url(modelo, true), {
+        const respuesta = await solicitarGemini(url(modelo, true), {
             method: 'POST',
             headers: cabeceras(clave),
             body: JSON.stringify(cuerpo(mensajes, opciones)),

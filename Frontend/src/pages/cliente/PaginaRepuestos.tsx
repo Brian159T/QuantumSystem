@@ -5,6 +5,8 @@ import { obtenerProductosPorTienda, obtenerTiendasProductos } from '../../servic
 import type { Producto } from '../../types/Producto'
 import { imagenDeProducto } from '../../utils/imagenesProductos'
 
+const TODAS_LAS_TIENDAS = '__todas_las_tiendas__'
+
 function formatearPrecio(precio: number): string {
   return `${Number(precio).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs.`
 }
@@ -22,7 +24,7 @@ function agruparPorCategoria(productos: Producto[]): Array<[string, Producto[]]>
 
 export default function PaginaRepuestos() {
   const [tiendas, setTiendas] = useState<string[]>([])
-  const [tiendaSeleccionada, setTiendaSeleccionada] = useState('')
+  const [tiendaSeleccionada, setTiendaSeleccionada] = useState(TODAS_LAS_TIENDAS)
   const [productos, setProductos] = useState<Producto[]>([])
   const [cargandoTiendas, setCargandoTiendas] = useState(true)
   const [cargandoProductos, setCargandoProductos] = useState(false)
@@ -54,11 +56,18 @@ export default function PaginaRepuestos() {
   }, [])
 
   useEffect(() => {
-    if (!tiendaSeleccionada) return
+    if (cargandoTiendas || tiendas.length === 0) return
 
     let activo = true
+    setProductos([])
+    setErrorProductos('')
+    setCargandoProductos(true)
 
-    obtenerProductosPorTienda(tiendaSeleccionada)
+    const consulta = tiendaSeleccionada === TODAS_LAS_TIENDAS
+      ? Promise.all(tiendas.map((tienda) => obtenerProductosPorTienda(tienda))).then((listas) => listas.flat())
+      : obtenerProductosPorTienda(tiendaSeleccionada)
+
+    consulta
       .then((datos) => {
         if (activo) setProductos(datos)
       })
@@ -75,13 +84,13 @@ export default function PaginaRepuestos() {
     return () => {
       activo = false
     }
-  }, [tiendaSeleccionada])
+  }, [cargandoTiendas, tiendaSeleccionada, tiendas])
 
   const seleccionarTienda = (tienda: string) => {
     setTiendaSeleccionada(tienda)
     setProductos([])
     setErrorProductos('')
-    setCargandoProductos(Boolean(tienda))
+    setCargandoProductos(true)
   }
 
   const grupos = agruparPorCategoria(productos)
@@ -110,7 +119,7 @@ export default function PaginaRepuestos() {
             onChange={(evento) => seleccionarTienda(evento.target.value)}
             disabled={cargandoTiendas || tiendas.length === 0}
           >
-            <option value="">Selecciona una tienda</option>
+            <option value={TODAS_LAS_TIENDAS}>Todas las tiendas</option>
             {tiendas.map((tienda) => <option key={tienda} value={tienda}>{tienda}</option>)}
           </select>
         </div>
@@ -121,13 +130,10 @@ export default function PaginaRepuestos() {
         <div className="vacio">No hay tiendas con productos disponibles.</div>
       )}
       {cargandoTiendas && <div className="vacio">Cargando tiendas disponibles...</div>}
-      {tiendaSeleccionada && cargandoProductos && <div className="vacio">Cargando productos de la tienda...</div>}
-      {tiendaSeleccionada && errorProductos && <div className="alerta alerta--error">{errorProductos}</div>}
-      {tiendaSeleccionada && !cargandoProductos && !errorProductos && productos.length === 0 && (
-        <div className="vacio">La tienda seleccionada no tiene productos disponibles.</div>
-      )}
-      {!tiendaSeleccionada && !cargandoTiendas && tiendas.length > 0 && (
-        <div className="vacio">Selecciona una tienda para visualizar sus productos.</div>
+      {cargandoProductos && <div className="vacio">Cargando ofertas de las tiendas...</div>}
+      {errorProductos && <div className="alerta alerta--error">{errorProductos}</div>}
+      {!cargandoProductos && !errorProductos && tiendas.length > 0 && productos.length === 0 && (
+        <div className="vacio">No hay ofertas disponibles en las tiendas.</div>
       )}
 
       {!cargandoProductos && !errorProductos && grupos.map(([categoria, productosCategoria]) => (
@@ -144,6 +150,12 @@ export default function PaginaRepuestos() {
                   <div className="repuesto-card__contenido">
                     <h3>{producto.Nombre_Producto}</h3>
                     <div className="repuesto-card__precio">{formatearPrecio(producto['Precio_Producto_(BS)'])}</div>
+                    {tiendaSeleccionada === TODAS_LAS_TIENDAS && (
+                      <div className="repuesto-card__tienda">
+                        <Store size={14} aria-hidden="true" />
+                        Tienda: {producto.Nombre_Tienda}
+                      </div>
+                    )}
                   </div>
                 </article>
               )

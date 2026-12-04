@@ -44,6 +44,7 @@ const COLUMNAS_POR_TABLA: Record<string, string[]> = {
     Servicios_Tecnicos: ['direccion', 'horarios', 'Estado', 'latitud', 'longitud'],
     Estaciones_Carga: ['direccion', 'horarios', 'Estado', 'latitud', 'longitud'],
     Productos: ['Nombre_Tienda', 'Nombre_Producto', 'Categoria', 'Precio_Producto_(BS)', 'Stock', 'Disponible'],
+    Asistencias_Viales: ['Nombre_Empresa', 'Servicio', 'Precio_Bs', 'Nro_de_celular'],
 };
 
 // Denylist: segunda capa de defensa sobre el texto ya armado, por si
@@ -70,8 +71,15 @@ function columnasPermitidas(tabla: string): string[] {
     return COLUMNAS_POR_TABLA[tabla] ? COLUMNAS_POR_TABLA[tabla].slice() : [];
 }
 
-function contieneProhibido(texto: string): string | null {
+function contieneProhibido(texto: string, tabla?: string): string | null {
     for (const { patron, motivo } of PATRONES_PROHIBIDOS) {
+        if (
+            tabla === 'Asistencias_Viales' &&
+            motivo === 'numero de documento o telefono' &&
+            /Nro_de_celular:/.test(texto)
+        ) {
+            continue;
+        }
         if (patron.test(texto)) return motivo;
     }
     return null;
@@ -103,7 +111,7 @@ function textoDeFila(
 
     if (!texto) return null;
 
-    const motivo = contieneProhibido(texto);
+    const motivo = contieneProhibido(texto, tabla);
     if (motivo) {
         console.error(
             `[embeddings] bloqueado el envio a Gemini en "${tabla}": parece contener un ${motivo}`

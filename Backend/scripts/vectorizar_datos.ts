@@ -64,6 +64,7 @@ const TABLAS: Tabla[] = [
     { tabla: 'Servicios_Tecnicos', pk: 'id_servicio' },
     { tabla: 'Estaciones_Carga', pk: 'id_estacion' },
     { tabla: 'Productos', pk: 'id_Productos' },
+    { tabla: 'Asistencias_Viales', pk: 'id_asistencia_vial' },
 ];
 
 // ---------- Metodo estandar: Gemini (semantico) ----------
@@ -138,7 +139,7 @@ async function main(): Promise<void> {
                 texto = texto.slice(0, MAX_CHARS);
             }
 
-            if (contieneProhibido(texto)) {
+            if (contieneProhibido(texto, tabla)) {
                 bloqueados++;
                 console.error(`  ${tabla} id=${fila[pk]}: bloqueado por la denylist`);
                 continue;

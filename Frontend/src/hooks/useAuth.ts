@@ -16,6 +16,7 @@ export interface AuthContextType {
   esInvitado: boolean
   esCliente: boolean
   esComerciante: boolean
+  esAuxiliarVial: boolean
   esAdministrador: boolean
 }
 

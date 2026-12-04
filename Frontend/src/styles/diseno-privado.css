@@ -1237,6 +1237,14 @@ body:has(#root .aplicacion--administrador.espacio-privado),
   color: #1c1c1c;
 }
 
+/* Separacion uniforme entre el encabezado y el selector del catalogo. */
+.aplicacion--cliente .contenido__cuerpo :is(
+  .pagina-repuestos__intro,
+  .pagina-asistencia-vial__intro
+) {
+  margin-bottom: 20px !important;
+}
+
 .pagina-repuestos__intro-icono {
   display: grid;
   width: 58px;
@@ -1395,6 +1403,196 @@ body:has(#root .aplicacion--administrador.espacio-privado),
 
 .repuesto-card--catalogo-dinamico .repuesto-card__precio {
   margin-top: 0;
+}
+
+/* ---------- Catalogo de asistencia vial ---------- */
+.pagina-asistencia-vial__intro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px !important;
+  padding: 24px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+}
+
+.pagina-asistencia-vial__intro-icono {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  place-items: center;
+  border: 1px solid #000;
+  border-radius: 16px;
+  background: #fff;
+  color: #1c1c1c;
+}
+
+.pagina-asistencia-vial__ceja {
+  color: #267d57;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pagina-asistencia-vial__intro h2 {
+  margin: 4px 0;
+  color: #1c1c1c;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.pagina-asistencia-vial__intro p {
+  margin: 0;
+  color: #4d5b57;
+}
+
+.aplicacion--cliente .contenido__cuerpo .pagina-asistencia-vial__selector {
+  display: block;
+  margin: 0 0 24px !important;
+  padding: 18px 20px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+}
+
+.pagina-asistencia-vial__selector .campo__etiqueta {
+  display: block;
+  margin-bottom: 8px;
+  color: #1c1c1c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pagina-asistencia-vial__selector-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagina-asistencia-vial__selector-control .campo__entrada {
+  flex: 1;
+  min-width: 0;
+  background: #fff !important;
+  border: 1px solid #000 !important;
+  border-radius: 10px;
+  color: #1c1c1c !important;
+}
+
+.pagina-asistencia-vial__selector-control svg {
+  flex: 0 0 auto;
+  color: #1c1c1c !important;
+}
+
+.asistencia-vial-seccion { margin-top: 36px !important; }
+
+.asistencia-vial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.asistencia-vial-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #000;
+  border-radius: 14px;
+  background: #edf7f5;
+  color: #1c1c1c;
+  box-shadow: 0 8px 18px rgba(0, 20, 16, .1);
+}
+
+.asistencia-vial-card__imagen {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed rgba(28, 28, 28, .35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .42);
+  color: #537069;
+  font-size: 12px;
+}
+
+.asistencia-vial-card__imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.asistencia-vial-card__contenido { min-width: 0; }
+.asistencia-vial-card__empresa {
+  margin-bottom: 8px !important;
+  color: #537069;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.asistencia-vial-card h3 {
+  margin: 0 0 14px !important;
+  color: #1c1c1c;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.asistencia-vial-card__precio {
+  padding-bottom: 12px;
+  color: #1c1c1c;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.asistencia-vial-card__contacto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(28, 28, 28, .35);
+  font-size: 12px;
+}
+
+.asistencia-vial-card__contacto a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  color: #1c1c1c;
+  text-decoration: none;
+}
+
+.asistencia-vial-card__contacto a span { overflow-wrap: anywhere; }
+.asistencia-vial-card__contacto a:hover { text-decoration: underline; }
+.asistencia-vial-card__whatsapp { font-weight: 700; }
+.pagina-asistencia-vial__error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Asistencia Vial no muestra la línea divisoria del encabezado principal. */
+.aplicacion--cliente .contenido__cuerpo:has(.pagina-asistencia-vial) > .encabezado-privado {
+  border-bottom: 0 !important;
+}
+
+@media (max-width: 1050px) {
+  .asistencia-vial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .pagina-asistencia-vial__intro { align-items: flex-start; padding: 18px; }
+  .pagina-asistencia-vial__intro-icono { width: 46px; height: 46px; flex-basis: 46px; border-radius: 13px; }
+  .asistencia-vial-grid { grid-template-columns: 1fr; gap: 14px; }
+  .asistencia-vial-card__imagen { min-height: 130px; }
+  .pagina-asistencia-vial__error { align-items: flex-start; flex-direction: column; }
 }
 
 @media (max-width: 1050px) {

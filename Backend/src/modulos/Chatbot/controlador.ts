@@ -72,7 +72,10 @@ async function preparar(mensaje: any, historial: any) {
 
     const turnos = limpiarHistorial(historial);
     const recuperacion = await rag.recuperar(pregunta);
-    const contexto = rag.construirContexto(recuperacion.fuentes);
+    const contexto = rag.construirContexto(
+        recuperacion.fuentes,
+        recuperacion.incluirResumenSistema
+    );
 
     return {
         pregunta,

@@ -12,6 +12,7 @@ const CONTENIDO: Record<string, { titulo: string; acento: string; descripcion: s
   emergencias: { titulo: 'Asistencia a tu', acento: 'alcance.', descripcion: 'Accede a los contactos y las opciones de asistencia en el camino.' },
   panel: { titulo: 'Una visión.', acento: 'Todo Quantum.', descripcion: 'Consulta los indicadores y accede a la gestión de la plataforma.' },
   usuarios: { titulo: 'Personas que nos', acento: 'conectan.', descripcion: 'Busca, crea y administra las cuentas y sus roles desde un mismo espacio.' },
+  'gestion-asistencia-vial': { titulo: 'Gestiona la', acento: 'asistencia vial.', descripcion: 'Administra tus servicios, precios y datos de contacto para los usuarios.' },
   'gestion-repuestos': { titulo: 'Gestiona tus', acento: 'repuestos.', descripcion: 'Administra tu catálogo, stock y disponibilidad desde un mismo espacio.' },
 }
 

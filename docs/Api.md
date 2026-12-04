@@ -68,6 +68,11 @@ Documentacion de los **endpoints REST** disponibles en el backend. Todos respond
 | POST | `/api/productos` | Productos | Crear producto propio (solo Comerciante) |
 | PUT | `/api/productos/:id` | Productos | Actualizar producto propio (solo Comerciante) |
 | DELETE | `/api/productos/:id` | Productos | Eliminar producto propio (solo Comerciante) |
+| GET | `/api/asistencias-viales` | Asistencias_Viales | Listar servicios disponibles para el catálogo público |
+| GET | `/api/asistencias-viales/mis-asistencias` | Asistencias_Viales | Listar servicios propios (solo Auxiliar Vial) |
+| POST | `/api/asistencias-viales` | Asistencias_Viales | Crear servicio propio (solo Auxiliar Vial) |
+| PUT | `/api/asistencias-viales/:id` | Asistencias_Viales | Actualizar servicio propio (solo Auxiliar Vial) |
+| DELETE | `/api/asistencias-viales/:id` | Asistencias_Viales | Eliminar servicio propio (solo Auxiliar Vial) |
 
 > **No existen** endpoints para: `Usuarios_Reservas`, `Usuarios_Vehiculos` (tablas sin CRUD en backend).
 

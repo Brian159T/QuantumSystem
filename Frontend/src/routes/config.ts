@@ -1,4 +1,4 @@
-export type Rol = 'invitado' | 'cliente' | 'comerciante' | 'administrador'
+export type Rol = 'invitado' | 'cliente' | 'comerciante' | 'auxiliar-vial' | 'administrador'
 
 export interface Navegacion {
   id: string
@@ -16,16 +16,24 @@ export const NAVEGACION: Record<Rol, Navegacion[]> = {
     { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
     { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
-    { id: 'emergencias', etiqueta: 'Emergencias', icono: 'emergencias' },
+    { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
     { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
   ],
   comerciante: [
     { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
     { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
-    { id: 'emergencias', etiqueta: 'Emergencias', icono: 'emergencias' },
+    { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
     { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
     { id: 'gestion-repuestos', etiqueta: 'Gestión de Repuestos', icono: 'gestion-repuestos' },
+  ],
+  'auxiliar-vial': [
+    { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
+    { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
+    { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
+    { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
+    { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
+    { id: 'gestion-asistencia-vial', etiqueta: 'Gestion de Asistencia Vial', icono: 'gestion-asistencia-vial' },
   ],
   administrador: [
     { id: 'panel', etiqueta: 'Panel', icono: 'panel' },
@@ -39,5 +47,6 @@ export const INICIO_POR_ROL: Record<Rol, string> = {
   invitado: 'inicio',
   cliente: 'inicio',
   comerciante: 'inicio',
+  'auxiliar-vial': 'inicio',
   administrador: 'panel',
 }
