@@ -15,14 +15,14 @@ export const NAVEGACION: Record<Rol, Navegacion[]> = {
   cliente: [
     { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
-    { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
+    { id: 'talleres', etiqueta: 'Talleres y Tiendas', icono: 'talleres' },
     { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
     { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
   ],
   comerciante: [
     { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
-    { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
+    { id: 'talleres', etiqueta: 'Talleres y Tiendas', icono: 'talleres' },
     { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
     { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
     { id: 'gestion-repuestos', etiqueta: 'Gestión de Repuestos', icono: 'gestion-repuestos' },
@@ -30,7 +30,7 @@ export const NAVEGACION: Record<Rol, Navegacion[]> = {
   'auxiliar-vial': [
     { id: 'inicio', etiqueta: 'Inicio', icono: 'inicio' },
     { id: 'estaciones', etiqueta: 'Carga', icono: 'estaciones' },
-    { id: 'talleres', etiqueta: 'Talleres', icono: 'talleres' },
+    { id: 'talleres', etiqueta: 'Talleres y Tiendas', icono: 'talleres' },
     { id: 'emergencias', etiqueta: 'Asistencia Vial', icono: 'asistencia-vial' },
     { id: 'repuestos', etiqueta: 'Repuestos', icono: 'repuestos' },
     { id: 'gestion-asistencia-vial', etiqueta: 'Gestion de Asistencia Vial', icono: 'gestion-asistencia-vial' },

@@ -5,6 +5,7 @@ import auth from '../../auth';
 
 const router = Router();
 
+router.get('/tiendas/mapa', tiendasMapa);
 router.get('/tiendas', tiendas);
 router.get('/tienda/:nombre', productosPorTienda);
 router.get('/', disponibles);
@@ -24,6 +25,14 @@ async function disponibles(req: Request, res: Response, next: NextFunction): Pro
 async function tiendas(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         respuesta.success(req, res, await controlador.tiendas(), 200);
+    } catch (err) {
+        next(err);
+    }
+}
+
+async function tiendasMapa(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+        respuesta.success(req, res, await controlador.tiendasMapa(), 200);
     } catch (err) {
         next(err);
     }

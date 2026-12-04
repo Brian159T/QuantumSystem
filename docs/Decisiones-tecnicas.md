@@ -546,3 +546,16 @@ cd Frontend && npm run dev | build | lint | preview
 2. **Futura persistencia de repuestos**: la base de datos y la API todavía no tienen un módulo de repuestos. La migración a datos reales requiere definir tabla, CRUD administrativo, URLs de imagen y permisos antes de conectar la pantalla.
 3. **Google Mobile**: se reutiliza el Client ID público de Google mediante `EXPO_PUBLIC_GOOGLE_CLIENT_ID` y el endpoint existente `/api/auth/google`. Se agregaron `expo-auth-session` y `expo-web-browser`; el token devuelto se guarda con el mismo mecanismo de autenticación normal de Mobile.
 4. **Fondo privado web**: Cliente y Administrador usan fondo blanco en el lienzo principal. No se cambian las cards, iconos, botones ni funcionalidad al modificar este fondo.
+
+18. **Asistencia Vial y catalogo publico (diciembre de 2026)**: `Asistencias_Viales` tiene
+CRUD privado por `id_usuario` para el rol `Auxiliares Viales` y un GET publico para el
+catalogo del Cliente. La pantalla mantiene el nombre de ruta `emergencias` por compatibilidad
+con la navegacion, pero la interfaz se presenta como Asistencia Vial. Sus servicios se
+muestran con precios en Bs., telefono, enlace WhatsApp e imagen local por nombre desde
+`Frontend/assets/Asistencia Vial/`; no se agregan columnas de imagen a la tabla.
+19. **Mapa de Talleres y Tiendas (diciembre de 2026)**: se eligio un endpoint estructurado
+`GET /api/productos/tiendas/mapa` en lugar de usar similitud vectorial para coordenadas. La
+consulta agrupa por tienda y coordenadas, filtra disponibilidad y stock, y devuelve el
+conteo de ofertas. El Frontend reutiliza `MapaLugar` y `useRutaCercana`; talleres y tiendas
+comparten interaccion, pero se distinguen por icono y color. El cambio de nombre del sidebar
+es solo de presentacion y no cambia permisos.

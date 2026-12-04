@@ -18,3 +18,10 @@ export type CategoriaProducto =
 export type DatosProducto = Omit<Producto, 'id_Productos'>
 
 export type TiendaProducto = string
+
+export interface TiendaMapa {
+  Nombre_Tienda: string
+  Latitud: number
+  Longitud: number
+  productosDisponibles: number
+}

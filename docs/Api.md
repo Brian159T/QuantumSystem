@@ -68,6 +68,7 @@ Documentacion de los **endpoints REST** disponibles en el backend. Todos respond
 | POST | `/api/productos` | Productos | Crear producto propio (solo Comerciante) |
 | PUT | `/api/productos/:id` | Productos | Actualizar producto propio (solo Comerciante) |
 | DELETE | `/api/productos/:id` | Productos | Eliminar producto propio (solo Comerciante) |
+| GET | `/api/productos/tiendas/mapa` | Productos | Listar ubicaciones unicas de tiendas con ofertas disponibles |
 | GET | `/api/asistencias-viales` | Asistencias_Viales | Listar servicios disponibles para el catálogo público |
 | GET | `/api/asistencias-viales/mis-asistencias` | Asistencias_Viales | Listar servicios propios (solo Auxiliar Vial) |
 | POST | `/api/asistencias-viales` | Asistencias_Viales | Crear servicio propio (solo Auxiliar Vial) |
@@ -241,6 +242,11 @@ Campos (identicos a estaciones): `direccion`, `latitud`, `longitud`, `horarios`,
 - GET `/api/servicios-tecnicos` / GET `:id` (publicos) / POST (201) / PUT `:id` (200) / DELETE `:id` (200) — las mutaciones requieren **admin**.
 
 ### `/api/productos`
+
+El endpoint publico `GET /api/productos/tiendas/mapa` devuelve las ubicaciones unicas de
+tiendas con ofertas disponibles, sus coordenadas y el conteo de productos disponibles.
+Agrupa por nombre de tienda, latitud y longitud para evitar duplicar marcadores por cada
+producto.
 
 Campos: `Nombre_Tienda`, `Nombre_Producto`, `Precio_Producto_(BS)`, `Stock`,
 `Disponible`, `Latitud` y `Longitud`. `id_usuario` se asigna en el servidor al comerciante

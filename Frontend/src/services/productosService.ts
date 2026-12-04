@@ -1,8 +1,12 @@
 import { peticion } from './apiClient'
-import type { DatosProducto, Producto, TiendaProducto } from '../types/Producto'
+import type { DatosProducto, Producto, TiendaMapa, TiendaProducto } from '../types/Producto'
 
 export async function obtenerTiendasProductos(): Promise<TiendaProducto[]> {
   return peticion<TiendaProducto[]>('/productos/tiendas')
+}
+
+export async function obtenerTiendasMapa(): Promise<TiendaMapa[]> {
+  return peticion<TiendaMapa[]>('/productos/tiendas/mapa')
 }
 
 export async function obtenerProductosPorTienda(tienda: string): Promise<Producto[]> {

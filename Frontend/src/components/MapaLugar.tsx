@@ -12,6 +12,7 @@ export interface LugarEnMapa {
   longitud: number
   icono: ReactNode
   color: string
+  tipo?: 'taller' | 'tienda'
 }
 
 interface MapaLugarProps {
@@ -112,7 +113,7 @@ export default function MapaLugar({
     } else {
       mapa.setView(CENTRO_DEFECTO, 12)
     }
-  }, [ubicacion]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ubicacion, lugares])
 
   useEffect(() => {
     const capa = capaMarcadoresRef.current

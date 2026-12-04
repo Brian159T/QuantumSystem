@@ -283,7 +283,7 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 | C3 | Fotos del catalogo de vehiculos | Requiere añadir `imagen_url` a `Vehiculos` (o tabla `Vehiculo_Imagenes`). Seguir **plan de Gestion de Imagenes** (`docs/Decisiones-tecnicas.md` §9 y `docs/Arquitectura.md` §7) |
 | C4 | Estados de carga / vacio / error con spinner | Web y movil |
 | C5 | Despliegue (Supabase → Render → Vercel) | Ver roadmap seccion 6 de `docs/Decisiones-tecnicas.md` |
-| C7 | Rol Comerciante y productos | **Parcialmente hecho**: rol, permisos, CRUD web, propiedad y RAG implementados; queda conectar el mapa de tiendas |
+| C7 | Rol Comerciante y productos | **Hecho en web**: rol, permisos, CRUD web, propiedad, RAG y mapa de tiendas implementados; Mobile mantiene su alcance actual |
 | C6 | Grafana y predicción de reservas | Parcial. Grafana OSS y paneles web están integrados; el administrador puede descargar reportes PDFMake con tablas de PostgreSQL e interpretación. Siguen pendientes salud del backend, eventos de estaciones/talleres y regresión lineal. Ver [Plan de Grafana](Plan-Grafana.md) |
 
 ### 6.4 Hecho (referencia)
@@ -303,5 +303,25 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 - Las cards dejaron de mostrar función, demanda, tienda e iconos auxiliares: ahora muestran
   únicamente imagen, nombre y precio. Las imágenes se resuelven desde las tres carpetas de
   `Frontend/assets/Imagenes productos/` mediante `utils/imagenesProductos.ts`.
+
+### Estado vigente — diciembre de 2026
+
+- **Talleres y Tiendas (Cliente, Comerciante y Auxiliar Vial):** la pestaña conserva los
+  talleres, filtros, seleccion de marcadores y rutas en auto. Ademas consulta
+  `GET /api/productos/tiendas/mapa` para agregar marcadores de tiendas con coordenadas
+  reales de `Productos`. Las tiendas se agrupan por nombre y coordenadas para no repetir
+  los productos de una misma ubicacion; usan icono de tienda y color distinto al taller.
+- **Repuestos:** `Todas las tiendas` es la seleccion inicial y carga automaticamente las
+  ofertas de todas las tiendas. El filtro individual sigue consultando una tienda concreta;
+  al mostrar todas, las cards incluyen el nombre de la tienda. Las imagenes se asocian desde
+  los assets locales y se conserva el placeholder cuando no existe una imagen.
+- **Asistencia Vial:** el catalogo publico carga servicios reales desde
+  `Asistencias_Viales`, permite filtrar por empresa y muestra servicio, precio en Bs.,
+  telefono, enlace de WhatsApp e imagen local asociada al nombre del servicio. El CRUD del
+  Auxiliar Vial permanece separado y limitado a sus propios registros. Las cards conservan
+  un espacio de imagen responsivo y usan el icono oficial `FaWhatsapp` de `react-icons`.
+- **Consistencia visual:** Repuestos y Asistencia Vial comparten la separacion vertical de
+  20 px entre encabezado y selector; la linea divisoria del encabezado principal se oculta
+  solo en Asistencia Vial.
 - **Autenticación Google en Mobile**: Mobile reutiliza `POST /api/auth/google`, el mismo Client ID público configurado para la web y la misma emisión de JWT. El flujo respeta `View → ViewModel → Model`: `GoogleAuthViewModel` gestiona OAuth, `AuthService` intercambia el `id_token` y `AuthViewModel` guarda usuario/token y expone estados de carga y error.
 - **Presentación privada web**: cliente y administrador usan fondo blanco; las cards mantienen la franja verde, borde negro fino, cards verdes/celestes existentes y espacios reservados para imágenes donde corresponde.

@@ -127,6 +127,30 @@ export default function (dbInyectada?: any) {
             .then((filas: any[]) => filas.map((fila) => fila.Nombre_Tienda));
     }
 
+    function tiendasMapa() {
+        return db
+            .ejecutar(
+                `SELECT BTRIM("Nombre_Tienda") AS "Nombre_Tienda",
+                        "Latitud",
+                        "Longitud",
+                        COUNT(*)::int AS "productosDisponibles"
+                 FROM "${TABLA}"
+                 WHERE "Disponible" = TRUE
+                   AND "Stock" > 0
+                   AND NULLIF(BTRIM("Nombre_Tienda"), '') IS NOT NULL
+                   AND "Latitud" IS NOT NULL
+                   AND "Longitud" IS NOT NULL
+                 GROUP BY BTRIM("Nombre_Tienda"), "Latitud", "Longitud"
+                 ORDER BY BTRIM("Nombre_Tienda")`
+            )
+            .then((filas: any[]) => filas.map((fila) => ({
+                Nombre_Tienda: fila.Nombre_Tienda,
+                Latitud: Number(fila.Latitud),
+                Longitud: Number(fila.Longitud),
+                productosDisponibles: Number(fila.productosDisponibles),
+            })));
+    }
+
     function porTienda(nombreTienda: unknown) {
         const tienda = textoObligatorio(nombreTienda, 'Nombre_Tienda', 100);
         return db
@@ -240,7 +264,7 @@ export default function (dbInyectada?: any) {
         }
     }
 
-    return { disponibles, tiendas, porTienda, propios, agregar, unoPropio, actualizar, eliminar };
+    return { disponibles, tiendas, tiendasMapa, porTienda, propios, agregar, unoPropio, actualizar, eliminar };
 }
 
 function prepararNuevo(body: ProductoEntrada): Record<string, any> {

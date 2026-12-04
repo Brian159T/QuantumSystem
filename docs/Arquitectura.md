@@ -588,3 +588,39 @@ El backend construye una serie diaria de 30 dias, aplica regresion lineal, calcu
 ### Estilos privados
 
 Los ajustes visuales se centralizan en `Frontend/src/styles/diseno-privado.css`. Se mantienen los componentes y funcionalidades existentes: fondo `#e1ffbd`, tarjetas claras con franja verde, iconos en contenedores blancos con borde negro y radio de 16px, textos exteriores negros/negrita y diseno responsive.
+
+### Actualizacion vigente — diciembre de 2026
+
+#### Mapa unificado de Talleres y Tiendas
+
+La opcion del sidebar se presenta como **Talleres y Tiendas** para Cliente,
+Comerciante y Auxiliar Vial. `EncabezadoPrivado` usa el mismo titulo y descripcion
+coherentes con esa seccion.
+
+`PaginaTalleres.tsx` conserva la carga de talleres mediante `useTalleres()` y agrega
+una carga publica de tiendas mediante:
+
+```text
+PaginaTalleres -> productosService.obtenerTiendasMapa
+               -> GET /api/productos/tiendas/mapa
+               -> Productos/controlador.ts -> PostgreSQL
+```
+
+El endpoint agrupa por nombre de tienda, latitud y longitud, solo considera productos
+disponibles con stock y devuelve la cantidad de ofertas disponibles. La pagina convierte
+ambos recursos al contrato comun `LugarEnMapa` y los entrega al componente reutilizable
+`MapaLugar`. Los talleres usan icono `Wrench` y color morado; las tiendas usan `Store` y
+color naranja. La seleccion de cualquiera conserva el flujo de ruta en auto de
+`useRutaCercana`; el destino muestra el tipo de establecimiento y sus datos disponibles.
+
+#### Catalogos web e imagenes locales
+
+`PaginaRepuestos` inicia con **Todas las tiendas**, carga las ofertas de todas las tiendas
+al terminar de obtenerlas y permite volver al filtro individual sin peticiones duplicadas
+por el estado inicial. Cuando se muestran todas, cada card indica `Tienda: ...`.
+
+`PaginaEmergencias` mantiene su ruta por compatibilidad, pero presenta el catalogo de
+**Asistencia Vial** desde `GET /api/asistencias-viales`, con filtro por empresa, precio en
+Bs., telefono y enlace de WhatsApp. Las imagenes se resuelven desde
+`Frontend/assets/Asistencia Vial/` mediante `imagenesAsistenciaVial.ts`, con normalizacion
+de nombres y alias; si falta una coincidencia se conserva el placeholder.

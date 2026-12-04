@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Search,
   Siren,
@@ -14,6 +14,7 @@ import {
   Navigation,
   Route,
   Timer,
+  Store,
 } from 'lucide-react'
 import EncabezadoSeccion from '../../components/EncabezadoSeccion'
 import MapaLugar, { type LugarEnMapa } from '../../components/MapaLugar'
@@ -28,6 +29,8 @@ import {
   type Coordenada,
 } from '../../utils/geo'
 import type { ServicioTecnico } from '../../types/EstacionesYTalleres'
+import { obtenerTiendasMapa } from '../../services/productosService'
+import type { TiendaMapa } from '../../types/Producto'
 
 const ESPECIALIDADES = [
   'Todos',
@@ -39,6 +42,7 @@ const ESPECIALIDADES = [
 ]
 
 const COLOR_TALLER = '#818cf8'
+const COLOR_TIENDA = '#f59e0b'
 
 function IconoEspecialidad({ especialidad }: { especialidad: string }) {
   switch (especialidad) {
@@ -79,11 +83,33 @@ function aTallerLugar(taller: ServicioTecnico): LugarEnMapa | null {
     longitud: coordenadas.longitud,
     icono: <Wrench size={15} />,
     color: COLOR_TALLER,
+    tipo: 'taller',
+  }
+}
+
+function aTiendaLugar(tienda: TiendaMapa): LugarEnMapa | null {
+  const coordenadas = {
+    latitud: Number(tienda.Latitud),
+    longitud: Number(tienda.Longitud),
+  }
+  if (!coordenadaValida(coordenadas)) return null
+
+  return {
+    id: `tienda:${tienda.Nombre_Tienda}:${coordenadas.latitud}:${coordenadas.longitud}`,
+    nombre: tienda.Nombre_Tienda,
+    direccion: `Tienda de repuestos · ${tienda.productosDisponibles} ofertas disponibles`,
+    latitud: coordenadas.latitud,
+    longitud: coordenadas.longitud,
+    icono: <Store size={15} />,
+    color: COLOR_TIENDA,
+    tipo: 'tienda',
   }
 }
 
 export default function PaginaTalleres() {
   const { datos: talleres } = useTalleres()
+  const [tiendas, setTiendas] = useState<TiendaMapa[]>([])
+  const [errorTiendas, setErrorTiendas] = useState('')
   const {
     ubicacion,
     cargando: cargandoUbicacion,
@@ -95,6 +121,27 @@ export default function PaginaTalleres() {
   const [soloAbiertos, setSoloAbiertos] = useState(false)
   const [seleccionado, setSeleccionado] = useState<LugarEnMapa | null>(null)
   const seccionMapaRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    let activo = true
+    obtenerTiendasMapa()
+      .then((datos) => {
+        if (activo) {
+          setTiendas(datos)
+          setErrorTiendas('')
+        }
+      })
+      .catch((error) => {
+        if (activo) {
+          setTiendas([])
+          setErrorTiendas(error instanceof Error ? error.message : 'No se pudieron cargar las tiendas')
+        }
+      })
+
+    return () => {
+      activo = false
+    }
+  }, [])
 
   const filtrados = useMemo(() => {
     return talleres
@@ -121,10 +168,22 @@ export default function PaginaTalleres() {
       })
   }, [talleres, busqueda, especialidad, soloAbiertos, ubicacion])
 
-  const lugares = useMemo(
-    () => filtrados.map(aTallerLugar).filter((lugar): lugar is LugarEnMapa => lugar !== null),
-    [filtrados],
+  const tiendasFiltradas = useMemo(
+    () => tiendas.filter((tienda) =>
+      busqueda.trim().length === 0 || tienda.Nombre_Tienda.toLowerCase().includes(busqueda.toLowerCase()),
+    ),
+    [tiendas, busqueda],
   )
+
+  const lugares = useMemo(() => {
+    const lugaresTalleres = filtrados
+      .map(aTallerLugar)
+      .filter((lugar): lugar is LugarEnMapa => lugar !== null)
+    const lugaresTiendas = tiendasFiltradas
+      .map(aTiendaLugar)
+      .filter((lugar): lugar is LugarEnMapa => lugar !== null)
+    return [...lugaresTalleres, ...lugaresTiendas]
+  }, [filtrados, tiendasFiltradas])
 
   const alSeleccionar = useCallback((lugar: LugarEnMapa) => {
     setSeleccionado(lugar)
@@ -137,6 +196,10 @@ export default function PaginaTalleres() {
     error: errorRuta,
     recalcular,
   } = useRutaCercana(ubicacion, lugares, seleccionado)
+
+  const nombreDestino = destino?.tipo === 'tienda' ? 'Tienda de repuestos' : 'Taller autorizado'
+  const iconoDestino = destino?.tipo === 'tienda' ? <Store size={18} /> : <Wrench size={18} />
+  const colorDestino = destino?.tipo === 'tienda' ? COLOR_TIENDA : COLOR_TALLER
 
   const verRuta = (taller: ServicioTecnico) => {
     const lugar = aTallerLugar(taller)
@@ -192,6 +255,8 @@ export default function PaginaTalleres() {
           }
         />
 
+        {errorTiendas && <div className="alerta alerta--error">{errorTiendas}</div>}
+
         <MapaLugar
           lugares={lugares}
           ubicacion={ubicacion}
@@ -227,13 +292,13 @@ export default function PaginaTalleres() {
         {destino && (
           <div className="tarjeta-ruta">
             <div className="tarjeta-ruta__destino">
-              <span className="tarjeta-ruta__icono" style={{ background: COLOR_TALLER }}>
-                <Wrench size={18} />
+              <span className="tarjeta-ruta__icono" style={{ background: colorDestino }}>
+                {iconoDestino}
               </span>
               <div>
                 <div className="tarjeta-ruta__nombre">{destino.nombre}</div>
                 <div className="tarjeta-ruta__direccion">
-                  <MapPin size={11} /> {destino.direccion}
+                  <MapPin size={11} /> {nombreDestino} · {destino.direccion}
                 </div>
               </div>
             </div>

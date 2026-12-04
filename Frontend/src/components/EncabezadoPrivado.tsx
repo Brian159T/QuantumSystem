@@ -8,7 +8,7 @@ const CONTENIDO: Record<string, { titulo: string; acento: string; descripcion: s
   proyeccion: { titulo: 'Anticipa el', acento: 'movimiento.', descripcion: 'Interpreta la tendencia reciente de reservas y prepara tus siguientes decisiones.' },
   inicio: { titulo: 'Tu mundo, en', acento: 'movimiento.', descripcion: 'Tu vehículo, tus estaciones y tu próximo recorrido. Todo en un mismo lugar.' },
   estaciones: { titulo: 'Conecta con tu', acento: 'camino.', descripcion: 'Explora las estaciones de carga y encuentra la ruta para seguir avanzando.' },
-  talleres: { titulo: 'Cuidamos cada', acento: 'recorrido.', descripcion: 'Encuentra talleres autorizados y consulta sus servicios y disponibilidad.' },
+  talleres: { titulo: 'Talleres y', acento: 'tiendas.', descripcion: 'Encuentra talleres autorizados y tiendas de repuestos para continuar tu recorrido.' },
   emergencias: { titulo: 'Asistencia a tu', acento: 'alcance.', descripcion: 'Accede a los contactos y las opciones de asistencia en el camino.' },
   panel: { titulo: 'Una visión.', acento: 'Todo Quantum.', descripcion: 'Consulta los indicadores y accede a la gestión de la plataforma.' },
   usuarios: { titulo: 'Personas que nos', acento: 'conectan.', descripcion: 'Busca, crea y administra las cuentas y sus roles desde un mismo espacio.' },
