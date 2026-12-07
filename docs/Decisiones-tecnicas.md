@@ -1,5 +1,11 @@
 # Decisiones Tecnicas - Quantum / Voltus
 
+## Enrutamiento movil con OSRM (diciembre de 2026)
+
+Se decidio mantener `react-native-maps@1.20.1`, compatible con la base Expo SDK 54 del proyecto, y no incorporar SDKs de navegacion ni librerias adicionales. Mobile consulta `GET /api/rutas`; el Backend centraliza la peticion OSRM, valida coordenadas y devuelve la geometria convertida a `{ latitude, longitude }`.
+
+`OSRM_URL` define el servidor principal y `OSRM_FALLBACK_URL` el respaldo OSRM. `UseRutaViewModel` cancela solicitudes obsoletas y limpia la ruta cuando cambia el destino. Para compatibilidad con React Native/Expo SDK 54 se usa `signal.aborted`; no se usa `AbortSignal.throwIfAborted()`.
+
 ### Decision visual privada (noviembre de 2026)
 
 Se centraliza en `Frontend/src/styles/diseno-privado.css` el diseno de las interfaces de cliente y administrador: fondo `#e1ffbd`, superficies `#edf7f5`, texto negro en negrilla, franja verde decorativa, separadores, sombras y contenedores blancos con borde negro y radio de 16px para iconos. Los botones y datos de rutas usan borde negro redondeado y estados hover diferenciados. Los titulos privados se muestran en mayusculas y una sola linea horizontal. El sidebar conserva sus opciones y funcionalidades por rol.

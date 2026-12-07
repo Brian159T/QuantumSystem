@@ -1,5 +1,11 @@
 # API - Quantum (Backend)
 
+## Rutas por calles (OSRM)
+
+`GET /api/rutas` es publico y recibe `origenLatitud`, `origenLongitud`, `destinoLatitud` y `destinoLongitud` por query string. El Backend valida las coordenadas y consulta OSRM Route con `overview=full&geometries=geojson`. Devuelve `coordenadas`, `distanciaKm`, `duracionMin` y `porCalles` dentro de `body`.
+
+El servidor principal se configura con `OSRM_URL`; si no responde, se intenta `OSRM_FALLBACK_URL`. Mobile consume este endpoint mediante `Mobile/src/Model/RutasService.ts` y dibuja `coordenadas` con `Polyline`.
+
 Documentacion de los **endpoints REST** disponibles en el backend. Todos responden con el sobre uniforme:
 
 ```json

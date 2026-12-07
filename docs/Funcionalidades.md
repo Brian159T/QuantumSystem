@@ -1,5 +1,11 @@
 # Funcionalidades - Quantum / Voltus
 
+## Actualizacion: enrutamiento movil por calles
+
+Las pantallas Mobile de Estaciones de Carga y Talleres Autorizados ahora muestran rutas reales por calles mediante OSRM. El usuario puede seleccionar otro destino; la ruta anterior se elimina y se solicita la nueva usando su ubicacion actual. La geometria se dibuja con `Polyline` de `react-native-maps`.
+
+La funcionalidad usa `RutasService` y `UseRutaViewModel`, gestiona permisos, cancelacion de solicitudes, errores de conexion y destinos sin ruta. No usa lineas rectas como respaldo ni agrega dependencias nativas.
+
 Catalogo de funcionalidades de la app por **rol de usuario**, en la **app movil** (`Mobile/`) y el **frontend web** (`Frontend/`).
 
 ### Actualizacion visual del frontend web (noviembre de 2026)

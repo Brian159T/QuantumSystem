@@ -14,6 +14,14 @@ const URL_OSRM = (import.meta.env.VITE_OSRM_URL ?? 'https://router.project-osrm.
 let cola: Promise<unknown> = Promise.resolve()
 let ultimaConsulta = 0
 
+function abortarSiCorresponde(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const error = new Error('Solicitud cancelada')
+    error.name = 'AbortError'
+    throw error
+  }
+}
+
 function serializar(punto: Coordenada): string {
   if (!coordenadaValida(punto)) throw new Error('Coordenadas inválidas')
   return `${punto.longitud},${punto.latitud}`
@@ -24,11 +32,11 @@ async function consultar(ruta: string, signal?: AbortSignal): Promise<unknown> {
   const trabajo = cola
     .catch(() => undefined)
     .then(async () => {
-      signal?.throwIfAborted()
+      abortarSiCorresponde(signal)
       await new Promise((resolver) =>
         setTimeout(resolver, Math.max(0, 1100 - (Date.now() - ultimaConsulta))),
       )
-      signal?.throwIfAborted()
+      abortarSiCorresponde(signal)
       ultimaConsulta = Date.now()
       const control = new AbortController()
       const cancelar = () => control.abort()

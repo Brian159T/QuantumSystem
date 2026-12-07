@@ -1,5 +1,11 @@
 # Arquitectura - Quantum / Voltus
 
+## Actualizacion: rutas reales en Mobile
+
+Mobile conserva `react-native-maps@1.20.1` y `Polyline`, sin añadir librerias nativas de navegacion. `Mobile/src/Model/RutasService.ts` consume `GET /api/rutas`; `Mobile/src/ViewModel/UseRutaViewModel.ts` coordina origen/destino, limpia la ruta anterior, cancela solicitudes obsoletas y expone carga/error. Las pantallas de Estaciones y Talleres solo presentan la geometria recibida.
+
+El modulo `Backend/src/modulos/Rutas/` valida coordenadas y consulta OSRM. Usa `OSRM_URL` como servidor principal y `OSRM_FALLBACK_URL` como respaldo. La cancelacion en Mobile usa `signal.aborted` en lugar de `AbortSignal.throwIfAborted()`, porque esta ultima API no esta disponible de forma confiable en Expo SDK 54.
+
 ### Actualizacion visual del frontend web (noviembre de 2026)
 
 El contenedor `.espacio-privado` reune el diseno visual de cliente y administrador: fondo general `#e1ffbd`, tarjetas con relleno `#edf7f5`, texto negro en negrilla, franja verde superior, sombras suaves y lineas separadoras. El sidebar mantiene sus opciones por rol. Los iconos usan contenedores blancos con borde negro y radio de 16px; los datos de rutas usan bordes negros redondeados.
