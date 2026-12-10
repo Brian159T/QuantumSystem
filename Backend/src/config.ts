@@ -55,14 +55,6 @@ const config = {
     },
     google: {
         clientId: process.env.GOOGLE_CLIENT_ID || process.env.ID_de_cliente || '',
-        clientIds: [
-            process.env.GOOGLE_CLIENT_ID || process.env.ID_de_cliente || '',
-            process.env.GOOGLE_ANDROID_CLIENT_ID || '',
-            process.env.GOOGLE_IOS_CLIENT_ID || '',
-            ...(process.env.GOOGLE_CLIENT_IDS || '').split(','),
-        ]
-            .map((id) => id.trim())
-            .filter((id, index, ids) => id && ids.indexOf(id) === index),
         clientSecret: process.env.GOOGLE_CLIENT_SECRET || process.env.secreto_de_cliente || '',
     },
     cors: {

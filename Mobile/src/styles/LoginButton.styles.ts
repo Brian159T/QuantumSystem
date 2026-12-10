@@ -199,9 +199,6 @@ import { StyleSheet } from 'react-native'
     borderColor: 'rgba(47,182,118,0.30)',
     backgroundColor: 'rgba(47,182,118,0.06)',
   },
-  googleButton: {
-    marginBottom: 8,
-  },
   secondaryButtonText: {
     fontSize: 14,
     fontWeight: '600',

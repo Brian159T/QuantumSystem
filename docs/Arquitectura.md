@@ -569,7 +569,7 @@ El flujo móvil conserva el patrón `View -> ViewModel -> Model`:
 LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService -> POST /api/auth/google
 ```
 
-`GoogleAuthViewModel` usa `expo-auth-session` y `expo-web-browser`; `AuthService` intercambia el `id_token` por el JWT del backend y `AuthViewModel` actualiza el usuario, token, carga y error. Mobile admite `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` y `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`; si no se definen, conserva compatibilidad con `EXPO_PUBLIC_GOOGLE_CLIENT_ID`. El backend acepta esas audiencias adicionales sin cambiar el Client ID de la web. No se guardan secretos en Mobile.
+`GoogleAuthViewModel` usa `expo-auth-session` y `expo-web-browser`; `AuthService` intercambia el `id_token` por el JWT del backend y `AuthViewModel` actualiza el usuario, token, carga y error. El Client ID se configura mediante `EXPO_PUBLIC_GOOGLE_CLIENT_ID`; no se guardan secretos en Mobile.
 
 ### Fondo de interfaces privadas
 
