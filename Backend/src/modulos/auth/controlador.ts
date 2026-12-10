@@ -178,7 +178,7 @@ export default function (dbInyectada?: any) {
         try {
             const verificacion = await clienteGoogle.verifyIdToken({
                 idToken: credencial.credential,
-                audience: config.google.clientId,
+                audience: config.google.clientIds,
             });
             payload = verificacion.getPayload();
         } catch {

@@ -34,7 +34,7 @@ const LoginButton = ({ onPress }: Props) => {
     errorLogin,
     errorRegistro,
   } = useAuth()
-  const [, , promptAsync] = useGoogleAuth()
+  const { googleReady, iniciarSesion } = useGoogleAuth()
 
   const [visible, setVisible] = useState(false)
   const [screen, setScreen] = useState<Screen>('login')
@@ -48,6 +48,7 @@ const LoginButton = ({ onPress }: Props) => {
   const [regPassword, setRegPassword] = useState('')
   const [regConfirm, setRegConfirm] = useState('')
   const [regConfirmError, setRegConfirmError] = useState<string | null>(null)
+  const [googleError, setGoogleError] = useState<string | null>(null)
 
   const handleLogin = async () => {
     const ok = await login({ correo: email, contrasena: password })
@@ -69,8 +70,22 @@ const LoginButton = ({ onPress }: Props) => {
   }
 
   const handleGoogleLogin = async () => {
-    const result = await promptAsync()
-    if (result.type !== 'success') return
+    setGoogleError(null)
+    if (!googleReady) {
+      setGoogleError('Google todavía está preparando el acceso. Inténtalo de nuevo.')
+      return
+    }
+
+    const result = await iniciarSesion()
+    if (result.type !== 'success') {
+      if (result.type === 'error') {
+        setGoogleError(
+          result.params?.error_description ||
+            'Google rechazó la autorización. Revisa la configuración OAuth de Mobile.'
+        )
+      }
+      return
+    }
 
     const credential = result.params?.id_token
     if (!credential) return
@@ -93,14 +108,18 @@ const LoginButton = ({ onPress }: Props) => {
         <Text style={styles.loginButtonText}>Iniciar sesión</Text>
       </BotonAnimado>
 
-      <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
+      <Modal
+        visible={visible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={close}>
         <TouchableWithoutFeedback onPress={close}>
           <View style={styles.overlay}>
             <TouchableWithoutFeedback>
               <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={styles.kav}
-              >
+                style={styles.kav}>
                 <View
                   style={[
                     styles.modalCard,
@@ -111,8 +130,7 @@ const LoginButton = ({ onPress }: Props) => {
                       shadowRadius: 32,
                       elevation: 14,
                     },
-                  ]}
-                >
+                  ]}>
                   <View style={styles.topBar} />
 
                   <Pressable onPress={close} hitSlop={12} style={styles.closeButton}>
@@ -130,9 +148,10 @@ const LoginButton = ({ onPress }: Props) => {
                       setPassword={setPassword}
                       onLogin={handleLogin}
                       onGoogleLogin={handleGoogleLogin}
-                      error={errorLogin}
+                      error={errorLogin || googleError}
                       loading={loadingLogin}
                       loadingGoogle={loadingGoogle}
+                      googleReady={googleReady}
                     />
                   ) : (
                     <RegisterForm
@@ -175,13 +194,18 @@ type FieldProps = {
   onChangeText: (text: string) => void
 }
 
-const Field = ({ icon, placeholder, id, focused, setFocused, secure, keyboard, value, onChangeText }: FieldProps) => (
-  <View
-    style={[
-      styles.field,
-      focused === id ? styles.fieldFocused : styles.fieldBlurred,
-    ]}
-  >
+const Field = ({
+  icon,
+  placeholder,
+  id,
+  focused,
+  setFocused,
+  secure,
+  keyboard,
+  value,
+  onChangeText,
+}: FieldProps) => (
+  <View style={[styles.field, focused === id ? styles.fieldFocused : styles.fieldBlurred]}>
     <MaterialCommunityIcons
       name={icon as any}
       size={16}
@@ -217,9 +241,24 @@ type LoginFormProps = {
   error: string | null
   loading: boolean
   loadingGoogle: boolean
+  googleReady: boolean
 }
 
-const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail, setPassword, onLogin, onGoogleLogin, error, loading, loadingGoogle }: LoginFormProps) => (
+const LoginForm = ({
+  focused,
+  setFocused,
+  onRegister,
+  email,
+  password,
+  setEmail,
+  setPassword,
+  onLogin,
+  onGoogleLogin,
+  error,
+  loading,
+  loadingGoogle,
+  googleReady,
+}: LoginFormProps) => (
   <View>
     <View style={styles.iconHeaderWrap}>
       <View style={styles.iconCircle}>
@@ -228,13 +267,20 @@ const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail,
     </View>
 
     <Text style={styles.title}>Bienvenido</Text>
-    <Text style={styles.subtitle}>
-      Ingresa a tu cuenta para continuar
-    </Text>
+    <Text style={styles.subtitle}>Ingresa a tu cuenta para continuar</Text>
 
     <View style={styles.fieldWrapper}>
       <Text style={styles.fieldLabel}>Correo electrónico</Text>
-      <Field id="email" icon="email-outline" placeholder="tu@correo.com" keyboard="email-address" focused={focused} setFocused={setFocused} value={email} onChangeText={setEmail} />
+      <Field
+        id="email"
+        icon="email-outline"
+        placeholder="tu@correo.com"
+        keyboard="email-address"
+        focused={focused}
+        setFocused={setFocused}
+        value={email}
+        onChangeText={setEmail}
+      />
     </View>
 
     <View style={styles.fieldWrapper}>
@@ -242,10 +288,30 @@ const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail,
         <Text style={styles.fieldLabelInline}>Contraseña</Text>
         <Text style={styles.forgotText}>¿Olvidaste tu contraseña?</Text>
       </View>
-      <Field id="pass" icon="lock-outline" placeholder="••••••••" secure focused={focused} setFocused={setFocused} value={password} onChangeText={setPassword} />
+      <Field
+        id="pass"
+        icon="lock-outline"
+        placeholder="••••••••"
+        secure
+        focused={focused}
+        setFocused={setFocused}
+        value={password}
+        onChangeText={setPassword}
+      />
     </View>
 
     {error && <Text style={styles.errorText}>{error}</Text>}
+
+    <BotonAnimado
+      onPress={onGoogleLogin}
+      activeOpacity={0.8}
+      disabled={loadingGoogle || !googleReady}
+      style={[styles.secondaryButton, styles.googleButton]}>
+      <MaterialCommunityIcons name="google" size={16} color={ACCENT} />
+      <Text style={styles.secondaryButtonText}>
+        {loadingGoogle ? 'Validando Google...' : 'Continuar con Google'}
+      </Text>
+    </BotonAnimado>
 
     <BotonAnimado
       activeOpacity={0.85}
@@ -253,23 +319,17 @@ const LoginForm = ({ focused, setFocused, onRegister, email, password, setEmail,
       onPress={onLogin}
       style={[
         styles.submitButton,
-        { shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 14, elevation: 8, opacity: loading ? 0.7 : 1 },
-      ]}
-    >
+        {
+          shadowColor: ACCENT,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.45,
+          shadowRadius: 14,
+          elevation: 8,
+          opacity: loading ? 0.7 : 1,
+        },
+      ]}>
       <Text style={styles.submitButtonText}>{loading ? 'Ingresando...' : 'Iniciar sesión'}</Text>
       <MaterialCommunityIcons name="arrow-right" size={16} color={WHITE} />
-    </BotonAnimado>
-
-    <BotonAnimado
-      onPress={onGoogleLogin}
-      activeOpacity={0.8}
-      disabled={loadingGoogle}
-      style={styles.secondaryButton}
-    >
-      <MaterialCommunityIcons name="google" size={16} color={ACCENT} />
-      <Text style={styles.secondaryButtonText}>
-        {loadingGoogle ? 'Validando Google...' : 'Continuar con Google'}
-      </Text>
     </BotonAnimado>
 
     <View style={styles.dividerRow}>
@@ -303,7 +363,22 @@ type RegisterFormProps = {
   loading: boolean
 }
 
-const RegisterForm = ({ focused, setFocused, onBack, nombre, setNombre, email, password, confirm, setEmail, setPassword, setConfirm, onRegister, error, loading }: RegisterFormProps) => (
+const RegisterForm = ({
+  focused,
+  setFocused,
+  onBack,
+  nombre,
+  setNombre,
+  email,
+  password,
+  confirm,
+  setEmail,
+  setPassword,
+  setConfirm,
+  onRegister,
+  error,
+  loading,
+}: RegisterFormProps) => (
   <View>
     <View style={styles.iconHeaderWrap}>
       <View style={styles.iconCircle}>
@@ -312,28 +387,61 @@ const RegisterForm = ({ focused, setFocused, onBack, nombre, setNombre, email, p
     </View>
 
     <Text style={styles.title}>Crear cuenta</Text>
-    <Text style={styles.subtitle}>
-      Completa los datos para registrarte
-    </Text>
+    <Text style={styles.subtitle}>Completa los datos para registrarte</Text>
 
     <View style={styles.fieldWrapper}>
       <Text style={styles.fieldLabel}>Nombre de usuario</Text>
-      <Field id="reg-nombre" icon="account-outline" placeholder="Tu nombre" focused={focused} setFocused={setFocused} value={nombre} onChangeText={setNombre} />
+      <Field
+        id="reg-nombre"
+        icon="account-outline"
+        placeholder="Tu nombre"
+        focused={focused}
+        setFocused={setFocused}
+        value={nombre}
+        onChangeText={setNombre}
+      />
     </View>
 
     <View style={styles.fieldWrapper}>
       <Text style={styles.fieldLabel}>Correo electrónico</Text>
-      <Field id="reg-email" icon="email-outline" placeholder="tu@correo.com" keyboard="email-address" focused={focused} setFocused={setFocused} value={email} onChangeText={setEmail} />
+      <Field
+        id="reg-email"
+        icon="email-outline"
+        placeholder="tu@correo.com"
+        keyboard="email-address"
+        focused={focused}
+        setFocused={setFocused}
+        value={email}
+        onChangeText={setEmail}
+      />
     </View>
 
     <View style={styles.fieldWrapper}>
       <Text style={styles.fieldLabel}>Contraseña</Text>
-      <Field id="reg-pass" icon="lock-outline" placeholder="••••••••" secure focused={focused} setFocused={setFocused} value={password} onChangeText={setPassword} />
+      <Field
+        id="reg-pass"
+        icon="lock-outline"
+        placeholder="••••••••"
+        secure
+        focused={focused}
+        setFocused={setFocused}
+        value={password}
+        onChangeText={setPassword}
+      />
     </View>
 
     <View style={styles.fieldWrapper}>
       <Text style={styles.fieldLabel}>Confirmar contraseña</Text>
-      <Field id="reg-confirm" icon="lock-check-outline" placeholder="••••••••" secure focused={focused} setFocused={setFocused} value={confirm} onChangeText={setConfirm} />
+      <Field
+        id="reg-confirm"
+        icon="lock-check-outline"
+        placeholder="••••••••"
+        secure
+        focused={focused}
+        setFocused={setFocused}
+        value={confirm}
+        onChangeText={setConfirm}
+      />
     </View>
 
     {error && <Text style={styles.errorText}>{error}</Text>}
@@ -343,10 +451,16 @@ const RegisterForm = ({ focused, setFocused, onBack, nombre, setNombre, email, p
       disabled={loading}
       style={[
         styles.submitButton,
-        { shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 14, elevation: 8, opacity: loading ? 0.7 : 1 },
+        {
+          shadowColor: ACCENT,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.45,
+          shadowRadius: 14,
+          elevation: 8,
+          opacity: loading ? 0.7 : 1,
+        },
       ]}
-      onPress={onRegister}
-    >
+      onPress={onRegister}>
       <Text style={styles.submitButtonText}>{loading ? 'Creando...' : 'Crear cuenta'}</Text>
       <MaterialCommunityIcons name="check" size={16} color={WHITE} />
     </BotonAnimado>
@@ -357,7 +471,5 @@ const RegisterForm = ({ focused, setFocused, onBack, nombre, setNombre, email, p
     </BotonAnimado>
   </View>
 )
-
-
 
 export default LoginButton
