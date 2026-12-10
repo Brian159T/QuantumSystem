@@ -16,6 +16,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 29,
+    borderWidth: 1,
+    borderColor: '#000000',
     backgroundColor: GREEN,
     shadowColor: GREEN,
     shadowOffset: { width: 0, height: 8 },

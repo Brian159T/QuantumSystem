@@ -6,6 +6,43 @@ Mobile conserva `react-native-maps@1.20.1` y `Polyline`, sin añadir librerias n
 
 El modulo `Backend/src/modulos/Rutas/` valida coordenadas y consulta OSRM. Usa `OSRM_URL` como servidor principal y `OSRM_FALLBACK_URL` como respaldo. La cancelacion en Mobile usa `signal.aborted` en lugar de `AbortSignal.throwIfAborted()`, porque esta ultima API no esta disponible de forma confiable en Expo SDK 54.
 
+## Actualizacion: mejoras visuales y de UX en Mobile (diciembre de 2026)
+
+Los cambios siguientes pertenecen exclusivamente a `Mobile/`; no modifican Backend, PostgreSQL ni
+`Frontend/` web.
+
+- `VehiculosScreen.tsx` conserva el flujo View -> Model (`VehiculosService` y `ColoresService`) y
+  ahora resuelve las fotografias desde `Mobile/assets`. El detalle de cada vehiculo mantiene sus
+  colores y ficha tecnica, y su galeria local usa un `ScrollView` horizontal con gestos, botones de
+  flecha, indicadores, autoplay cada 4 segundos, ciclo circular y pausa temporal al interactuar.
+  El intervalo y el timeout de reanudacion se limpian cuando el componente se desmonta.
+- Las cards del catalogo movil presentan la imagen en la zona superior, una separacion horizontal
+  negra de 1px y el bloque de informacion debajo. El cambio es visual: no altera colores,
+  seleccion, precios de venta, navegacion ni acciones existentes.
+- `ReservasScreen.tsx` mantiene el `class component` y el endpoint existente `POST /api/reservas`.
+  La confirmacion es una `Modal` centrada con `ScrollView`, cierre con `X`, datos reales, QR completo
+  y boton para descargar PNG. `ReservaQr.tsx` sigue generando la matriz QR a partir del codigo real;
+  `react-native-view-shot` captura el marco blanco y `expo-media-library` solicita permiso y guarda
+  la imagen en la galeria. No se agrego logica de pago ni se cambio el contenido del QR.
+- El login Mobile conserva OAuth y su Client ID. Solo se reordeno la presentacion para mostrar
+  Google sobre el login. El FAB del chatbot conserva su comportamiento y agrega un borde negro de
+  1px.
+- Los mapas de Cliente conservan `react-native-maps`, OSRM, geolocalizacion, marcadores y rutas.
+  Solo se ampliaron los contenedores de `EstacionesScreen_usuario_vehiculo` a 720px y de
+  `TalleresScreen_usuario_vehiculo` a 640px para aprovechar mejor el espacio vertical.
+
+### Dependencias Mobile incorporadas para la descarga del QR
+
+Las unicas dependencias nuevas para esta mejora son las versiones compatibles con Expo SDK 54:
+
+| Paquete | Version | Uso |
+|---|---:|---|
+| `react-native-view-shot` | `4.0.3` | Capturar el QR renderizado como PNG |
+| `expo-media-library` | `~18.2.1` | Solicitar permiso y guardar el PNG en la galeria |
+
+Ambas permanecen dentro de la capa de presentacion movil. El backend no recibe ni procesa el
+archivo descargado.
+
 ### Actualizacion visual del frontend web (noviembre de 2026)
 
 El contenedor `.espacio-privado` reune el diseno visual de cliente y administrador: fondo general `#e1ffbd`, tarjetas con relleno `#edf7f5`, texto negro en negrilla, franja verde superior, sombras suaves y lineas separadoras. El sidebar mantiene sus opciones por rol. Los iconos usan contenedores blancos con borde negro y radio de 16px; los datos de rutas usan bordes negros redondeados.

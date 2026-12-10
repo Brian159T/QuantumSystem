@@ -15,6 +15,16 @@ Este archivo da un resumen general. Para contexto **completo y detallado** de ca
 | **`docs/base-datos.md`** | **Esquema completo de la base de datos**: PostgreSQL `QuantumSystemDB` (+ pgvector + embeddings Gemini), **usada por el backend hoy** . Tablas, columnas, tipos, relaciones y datos cargados. |
 | **`docs/Decisiones-tecnicas.md`** | Stack, herramientas, convenciones de codigo, paleta de colores, decisiones implementadas y gotchas/errores conocidos. |
 | **`docs/Funcionalidades.md`** | Funcionalidades por rol de usuario y estado de integracion real con la API por pantalla. |
+| **`docs/Autenticacion-google.md`** | Configuracion, flujo y restricciones de autenticacion con Google en web y Mobile. |
+| **`docs/CorreccionesSeguridad.md`** | Registro de correcciones y criterios de seguridad aplicados al proyecto. |
+| **`docs/correccion_colores_chatbot.md`** | Correcciones relacionadas con colores de vehiculos y respuestas del chatbot. |
+| **`docs/DESIGN.md`** | Referencia de diseño visual, identidad y criterios de interfaz. |
+| **`docs/Diseno-Sidebar.md`** | Especificacion visual y funcional del sidebar por rol. |
+| **`docs/erroresmobile.md`** | Registro de errores, diagnosticos y soluciones de la aplicacion movil. |
+| **`docs/informe-backend.md`** | Informe tecnico y estado de implementacion del Backend. |
+| **`docs/informe-frontend.md`** | Informe tecnico y estado de implementacion de los frontends. |
+| **`docs/Plan-Grafana.md`** | Plan de integracion, validacion y despliegue de Grafana. |
+| **`docs/Productos-comerciante.md`** | Alcance del modulo de productos y funcionalidades del rol Comerciante. |
 
 > **Regla**: si necesitas detalles sobre API, BD, arquitectura, decisiones tecnicas o funcionalidades, consulta los `.md` de `docs/` en vez de asumir.
 
@@ -38,7 +48,7 @@ docs/         # Documentacion de contexto (leerla primero)
 ## Stack
 
 - **Backend (`Backend/`)**: Node.js + Express 5 + TypeScript (ts-node/nodemon), PostgreSQL (driver `pg`, base `QuantumSystemDB`), JWT (`jsonwebtoken`, expira 8h), `bcrypt` (salt 10), `helmet`, `express-rate-limit`, `cookie-parser`, `cors`, `morgan`, `dotenv`.
-- **App movil (`Mobile/`)**: Expo SDK 54, React 19.1, React Native 0.81, TypeScript, React Navigation (bottom-tabs), NativeWind v4 (configurado pero **no usado** en pantallas), axios, `@expo/vector-icons` (MaterialCommunityIcons), react-native-maps, expo-location, fuentes Poppins.
+- **App movil (`Mobile/`)**: Expo SDK 54, React 19.1, React Native 0.81, TypeScript, React Navigation (bottom-tabs), NativeWind v4 (configurado pero **no usado** en pantallas), axios, `@expo/vector-icons` (MaterialCommunityIcons), react-native-maps, expo-location, fuentes Poppins, `react-native-view-shot` y `expo-media-library` para guardar el QR de reservas como PNG.
 - **Frontend web (`Frontend/`)**: Vite + React 19 + TS, `lucide-react`, `fetch` nativo, **Leaflet** (mapas) + `@types/leaflet`. SPA **basado en componentes** (`components/`, `pages/`, `hooks/`, `services/`, `utils/`, `types/`, `routes/`). Desde sept 2026 los services **no caen a mocks**: si la API falla o devuelve lista vacia, devuelven `[]` (la UI no inventa datos).
 
 ## Comunicacion Backend <-> Frontend

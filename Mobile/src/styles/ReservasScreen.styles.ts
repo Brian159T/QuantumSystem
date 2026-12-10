@@ -439,18 +439,6 @@ export const styles = StyleSheet.create({
     color: '#c8d0e0',
   },
 
-  refundNote: {
-    textAlign: 'center',
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#2fb676',
-  },
-  refundNoteRow: {
-    marginBottom: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   fieldError: {
     marginBottom: 12,
     marginTop: -10,
@@ -483,12 +471,41 @@ export const styles = StyleSheet.create({
   },
 
   // Modal de éxito
+  successOverlay: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    backgroundColor: 'rgba(0,0,0,0.62)',
+  },
   successSheet: {
-    maxHeight: '92%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    width: '100%',
+    maxWidth: 420,
+    maxHeight: '90%',
+    borderRadius: 24,
     backgroundColor: '#fff',
-    padding: 24,
+    padding: 20,
+  },
+  successHeader: {
+    minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  successHeaderSpacer: {
+    width: 36,
+  },
+  successCloseButton: {
+    height: 36,
+    width: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    backgroundColor: '#f4f6fb',
+  },
+  successScrollContent: {
+    paddingBottom: 4,
   },
   successIconWrap: {
     marginBottom: 12,
@@ -506,9 +523,8 @@ export const styles = StyleSheet.create({
     color: '#fff',
   },
   successTitle: {
-    marginBottom: 16,
     textAlign: 'center',
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '900',
     letterSpacing: 1,
     color: '#000000',
@@ -520,6 +536,24 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 16,
     backgroundColor: '#f0f4ff',
+  },
+  qrDownloadFrame: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+    borderRadius: 16,
+    backgroundColor: '#fff',
+    paddingHorizontal: 8,
+  },
+  downloadQrButton: {
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 16,
+    backgroundColor: '#000000',
+    paddingVertical: 14,
   },
   successCarEmoji: {
     fontSize: 56,

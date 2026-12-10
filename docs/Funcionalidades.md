@@ -85,16 +85,24 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 ### 1.1 Inicio (Movil: `InicioScreen.tsx` / Web: `PaginaInicio.tsx`)
 - Hero de bienvenida con la marca Voltus.
 - Estadisticas rapidas.
-- **Catalogo** de modelos destacados (movil: `CAR_MODELS` mock; web: desde la API con fallback a mock).
-- **Planes de pago flexibles**.
-- **Banner de test drive**.
+- **Modelos Destacados** en Mobile con exactamente tres cards estaticas: KAIYI EQUTE,
+  NEXUS PLUS y E4 MONTANERO. Cada card usa su imagen local de `Mobile/assets`,
+  conserva sus datos visuales y tiene una linea decorativa de separacion entre imagen y texto.
+- El carrusel de modelos destacados y la seccion visual **Agenda tu Test Drive** fueron
+  eliminados exclusivamente de la interfaz movil del invitado.
 - Boton para ver los vehiculos (web: `alVerVehiculos`).
 
 ### 1.2 Catalogo de Vehiculos (Movil: `VehiculosScreen.tsx` / Web: `PaginaVehiculos.tsx`)
 - **Integrado con la API real** (movil: `VehiculosService.obtenerVehiculos` + `ColoresService.obtenerColores`).
 - Listado del catalogo con datos de la tabla `Vehiculos` (nombre, tipo, autonomia, carga rapida, precio `Precio_USD`).
-- **Espacio reservado para la foto** de cada modelo (placeholder con icono; las imagenes se agregaran despues; la tabla no tiene columna de imagen aun).
+- Las seis cards del catalogo movil usan fotografias locales especificas de `Mobile/assets`,
+  con la imagen ocupando aproximadamente la mitad de la card y una linea negra de 1px entre
+  la imagen y el nombre del modelo. La imagen se presenta con `resizeMode="contain"`.
 - **Vista de detalle** (web) por modelo: selector de **colores** con la paleta del API; se muestran los colores de la N:M `Vehiculos_Colores` y, si el modelo no tiene relaciones, su **color principal** (`id_color`, devuelto por el GET como fallback). En el movil, si el array `colores` viene vacio cae al `id_color`. Ademas la **ficha tecnica** (autonomia, bateria, velocidad maxima, carga, asientos, traccion).
+- La vista de detalle movil conserva la galeria local correspondiente a cada modelo. El carrusel
+  admite gestos, flechas laterales, indicadores, autoplay cada cuatro segundos, ciclo circular y
+  pausa temporal despues de una interaccion manual; sus temporizadores se limpian al abandonar
+  la pantalla.
 - Sombras/colores con opacidad calculados en JS.
 - Web: boton para **reservar** un vehiculo (pasa el vehiculo a la pantalla de reservas).
 
@@ -103,11 +111,17 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 - **Validacion de campos** con errores por campo (nombres/apellidos ≥2 caracteres, cedula 6-10 digitos, modelo y color requeridos).
 - **Modal de confirmacion** de reserva con:
   - Datos del cliente y del vehiculo (modelo, color).
-  - Boton **"Confirmar reserva"** en el web (el movil usa **"EFECTUAR PAGO Y CONFIRMAR"**).
+  - Boton **"Confirmar reserva"** en web y Mobile; las reservas no requieren pago.
 - Al confirmar **guarda la reserva en la API** (`POST /reservas`) con nombres, apellidos, cedula, modelo y color (FK). Genera **codigo de confirmacion**.
-- En el web la reserva es **sin costo** (se quito el pago inicial de 1000 USD); el movil aun simula el pago.
+- Mobile elimina de su flujo todos los textos de pago, reembolso y precio de reserva. El precio
+  de venta del vehiculo se conserva y se identifica como tal cuando corresponde.
+- Mobile actualiza los colores desde los datos disponibles del modelo cada vez que cambia la
+  seleccion, restableciendo el color si deja de estar disponible. Los botones de detalle pueden
+  entrar a Reservas con modelo y color preseleccionados.
 - Movil: es un **class component** (unico en el proyecto).
-- Tras confirmar, el web muestra el QR de la reserva en una ventana emergente y permite descargarlo como PNG.
+- Tras confirmar, Mobile muestra un modal centrado con scroll interno, cierre mediante `X`, datos
+  reales de la reserva, el codigo QR completo y un boton para guardarlo como PNG en la galeria.
+  El texto de seguimiento indica que un asesor de QuantumApp se pondra en contacto.
 
 ---
 
@@ -124,6 +138,8 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 - **Integrado con la API real** (`EstacionesService.obtenerEstaciones`).
 - **Ubicacion del usuario** (expo-location).
 - **Mapa** con las estaciones (react-native-maps en movil; **Leaflet en web**, ver `components/MapaLugar.tsx`).
+- En Mobile el contenedor visual del mapa tiene altura ampliada a `720px`, conservando el ancho,
+  controles, marcadores y desplazamiento vertical de la pantalla.
 - **Ruta en auto (web)**: `useRutaCercana` compara tiempos de viaje con OSRM Table entre las estaciones filtradas y dibuja con Route el recorrido al destino accesible mas rapido. Ubicacion mediante `useUbicacion`; permite elegir otro marcador o volver al mas cercano. Muestra distancia y tiempo; si falla, informa el error sin dibujar una recta.
 - **Buscador** y **filtros por tipo de conector** (CCS, CHAdeMO, Tipo 2, Tesla).
 - Toggle de **solo disponibles/abiertas** y **estadisticas** (total, activas). Las 3 tarjetas de resumen ("Estaciones cerca", "Puntos libres", "Operativas") usan desde nov 2026 el mismo relleno `#9DB69D`, borde blanco, radio de 12px y separacion de 16px que las tarjetas de estación del cliente (`styles/diseno-privado.css`).
@@ -133,6 +149,8 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 - **Integrado con la API real** (`TalleresService.obtenerTalleres` + `useTalleresViewModel`).
 - **Ubicacion del usuario** (permiso + coordenadas).
 - **Mapa** con talleres; se resalta el **taller mas cercano** (calculo Haversine) y el **taller seleccionado para ruta**.
+- En Mobile el contenedor visual del mapa tiene altura ampliada a `640px`, sin modificar rutas,
+  marcadores, geolocalizacion ni comunicacion con el backend.
 - **Ruta en auto (web)**: mismo flujo que Estaciones, aplicado a talleres filtrados. Destinos sin acceso vial se omiten; muestra distancia y tiempo estimados.
 - **Buscador** por direccion y toggle **"solo abiertos/disponibles"** (`Estado === 'disponible'`).
 - **Estadisticas**: total, disponibles, con telefono.
@@ -234,12 +252,17 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 ## 5. Funcionalidades transversales
 
 - **Autenticacion** (login/registro) con JWT; estado en contexto (`useAuth`). El web usa cookie httpOnly y el movil `Authorization: Bearer` desde un cliente axios comun. Tras **6 intentos fallidos de login** en 15 minutos, el backend responde `429` y el modal web muestra una alerta amplia con `"Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentar."`; un login correcto reinicia el contador.
-- **Google en web**: el modal de acceso muestra el boton oficial de Google con su icono en login y registro. Google Identity Services entrega un ID token; el backend lo valida y busca o crea el usuario con rol `Cliente`, manteniendo la cookie JWT de la web.
+- **Google en web y Mobile**: el acceso conserva OAuth, Client ID y validacion existentes. En Mobile,
+  el boton **Continuar con Google** aparece inmediatamente encima de **Iniciar sesion**, sin alterar
+  el flujo de autenticacion.
 - **Logout** (vuelve a flujo de invitado).
 - **Saludo** con iniciales y rol del usuario logueado.
 - **Navegacion por tabs/rol** (movil: react-navigation; web: navegacion por estado).
 - **Geolocalizacion** (movil): permisos, coordenadas, distancia Haversine. Usado en Estaciones y Talleres.
-- **Chatbot (web)**: FAB flotante "Asistente Quantum" presente en **todas las interfaces y roles** (se monta una vez en `AppNavigator.tsx`, componente `components/Chatbot.tsx`). Igual que en el movil, es **solo visual**: saludo inicial, burbujas y hora de envio, sin respuestas del asistente ni conexion a API (el RAG con Gemini sigue pendiente, ver `docs/Decisiones-tecnicas.md`).
+- **Chatbot**: el FAB "Asistente Quantum" conserva su presencia transversal. Mobile usa
+  `ChatbotService` contra `/api/chatbot/estado` y `/api/chatbot/stream` (con fallback a `/api/chatbot`),
+  muestra historial, estados de carga/error, scroll automatico y respuestas extensas. El borde negro
+  de 1px del FAB es exclusivamente visual; la infraestructura RAG sigue centralizada en Backend.
 
 ### Aspecto visual del rol invitado (web, sept 2026)
 
@@ -261,10 +284,10 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 | M4 | Panel admin `Interfaz_Administrador_Inicio.tsx` | Stats y gestion hardcodeados (`OVERVIEW`, `MANAGEMENT_SECTIONS`, `RECENT_ACTIVITY`) → conteos reales | Mock → API |
 | M5 | Usuarios admin `Interfaz_Administrador_usuarios.tsx` | CRUD mock (`INITIAL_USERS`) → GET/POST/DELETE `/usuarios` (como en el web) | Mock → API |
 | M6 | Registro (`AuthService.ts`) | El formulario pide `nombre_usuario` y el service lo envia a `POST /auth/registro` | **Hecho** |
-| M7 | Chatbot `components/Chatbot.tsx` | Solo capa visual, sin respuestas (falta RAG + Gemini) | Sin backend |
-| M8 | Reservas `ReservasScreen.tsx` | Pago simulado ("EFECTUAR PAGO Y CONFIRMAR") y codigo de confirmacion generado en el cliente (sin QR, sin campo en BD) | Parcial |
+| M7 | Chatbot `components/Chatbot.tsx` | Chatbot movil conectado al estado y streaming del Backend, con historial, carga, errores y scroll | **Hecho** |
+| M8 | Reservas `ReservasScreen.tsx` | Reserva gratuita via API, codigo real de BD, QR visible y descarga PNG; sin textos de pago | **Hecho** |
 | M9 | Global (todos los services) | Token en memoria e interceptor axios que agrega `Authorization: Bearer` | **Hecho** |
-| M10 | Vehiculos / catalogo | Sin fotos reales (placeholder; `Vehiculos` no tiene columna de imagen) | Mejora |
+| M10 | Vehiculos / catalogo | Fotografias locales por modelo, detalle con galeria y carrusel responsive | **Hecho** |
 
 ### 6.2 Frontend web (`Frontend/`)
 
@@ -298,7 +321,8 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 - Backend: `POST /api/auth/registro` (oct 2026) — crea el usuario con rol Cliente (busca el rol por nombre) y devuelve `{token, usuario}`.
 - Mobile: Vehiculos, Reservas, Estaciones y Talleres con **API real**; stub de `react-native-maps` para web.
 - Web: sin fallback a mocks (`services` devuelven `[]`), CRUD real de usuarios con token JWT, **registro via `/auth/registro`**, combobox de roles del admin cargado desde `/clientes`, panel con conteos reales, rediseño del rol invitado.
-- Chatbot visual (FAB) en web y movil; seguridad de embeddings (allowlist/denylist, sin PII).
+- Chatbot web y movil; Mobile consume la infraestructura RAG centralizada mediante streaming y
+  seguridad de embeddings (allowlist/denylist, sin PII).
 - Administradores vinculados a Google: el panel permite marcar “Vincular con Google”, seleccionar el rol Administrador y guardar el correo verificado. El acceso posterior por Google conserva el rol asignado.
 
 ### Actualización final — noviembre de 2026
@@ -330,4 +354,8 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
   20 px entre encabezado y selector; la linea divisoria del encabezado principal se oculta
   solo en Asistencia Vial.
 - **Autenticación Google en Mobile**: Mobile reutiliza `POST /api/auth/google`, el mismo Client ID público configurado para la web y la misma emisión de JWT. El flujo respeta `View → ViewModel → Model`: `GoogleAuthViewModel` gestiona OAuth, `AuthService` intercambia el `id_token` y `AuthViewModel` guarda usuario/token y expone estados de carga y error.
+- **Reserva movil gratuita y QR**: `ReservasScreen` mantiene el `class component` y reutiliza
+  `POST /api/reservas`. `ReservaQr` genera el mismo contenido a partir de `Codigo_Reserva`; el
+  resultado se presenta en un modal con scroll y se captura como PNG mediante
+  `react-native-view-shot` para guardarlo con `expo-media-library`.
 - **Presentación privada web**: cliente y administrador usan fondo blanco; las cards mantienen la franja verde, borde negro fino, cards verdes/celestes existentes y espacios reservados para imágenes donde corresponde.

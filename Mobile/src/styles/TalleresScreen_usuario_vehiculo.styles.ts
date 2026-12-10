@@ -468,7 +468,7 @@ export const styles = StyleSheet.create({
     fontWeight: '400',
   },
   mapContainer: {
-    height: 260,
+    height: 640,
     borderRadius: 16,
     overflow: 'hidden',
     marginTop: 16,

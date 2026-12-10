@@ -1,5 +1,5 @@
 import BotonAnimado from '../../components/BotonAnimado';
-import React, { Component } from 'react';
+import React, { Component, createRef } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,8 @@ import {
 import LoginButton from '../../components/LoginButton';
 import ReservaQr from '../../components/ReservaQr';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as MediaLibrary from 'expo-media-library';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 import ColoresService from '../../../Model/ColoresService';
 import ReservasService, { ReservaCreada } from '../../../Model/ReservasService';
 import VehiculosService from '../../../Model/VehiculosService';
@@ -200,20 +202,9 @@ function ReservaModal({ visible, form, guardando, onClose, onConfirm }: ReservaM
               </View>
               <View style={styles.divider} />
               <View style={styles.infoRow}>
-                <Text style={styles.totalLabel}>{'Precio'}</Text>
+                <Text style={styles.totalLabel}>{'Precio del vehículo'}</Text>
                 <Text style={styles.totalValue}>{form.modelo?.precio || '—'}</Text>
               </View>
-            </View>
-
-            <View style={styles.refundNoteRow}>
-              <MaterialCommunityIcons
-                name="check-circle-outline"
-                size={18}
-                color={COLORS.primary}
-              />
-              <Text style={[styles.refundNote, { marginBottom: 0, marginLeft: 6 }]}>
-                {'El precio de reserva es reembolsable'}
-              </Text>
             </View>
 
             {/* Botones */}
@@ -221,7 +212,7 @@ function ReservaModal({ visible, form, guardando, onClose, onConfirm }: ReservaM
               {guardando ? (
                 <ActivityIndicator color={COLORS.white} />
               ) : (
-                <Text style={styles.primaryButtonText}>{'EFECTUAR PAGO Y CONFIRMAR'}</Text>
+                <Text style={styles.primaryButtonText}>{'CONFIRMAR RESERVA'}</Text>
               )}
             </BotonAnimado>
             <BotonAnimado style={styles.cancelButton} onPress={onClose} disabled={guardando}>
@@ -246,6 +237,7 @@ interface State {
   errores: ErroresForm;
   intentado: boolean;
   guardandoReserva: boolean;
+  descargandoQr: boolean;
 }
 
 export class ReservasScreen extends Component<ReservasProps, State> {
@@ -261,7 +253,10 @@ export class ReservasScreen extends Component<ReservasProps, State> {
     errores: {},
     intentado: false,
     guardandoReserva: false,
+    descargandoQr: false,
   };
+
+  qrRef = createRef<ViewShot>();
 
   componentDidMount() {
     this.cargarModelos();
@@ -400,6 +395,29 @@ export class ReservasScreen extends Component<ReservasProps, State> {
     }
   };
 
+  handleDescargarQr = async () => {
+    if (!this.state.confirmacion || this.state.descargandoQr || !this.qrRef.current) return;
+    this.setState({ descargandoQr: true });
+    try {
+      const permiso = await MediaLibrary.requestPermissionsAsync();
+      if (!permiso.granted) {
+        Alert.alert('Permiso necesario', 'Permite el acceso a fotos para guardar el código QR.');
+        return;
+      }
+      const uri = await captureRef(this.qrRef, {
+        format: 'png',
+        quality: 1,
+        result: 'tmpfile',
+      });
+      await MediaLibrary.createAssetAsync(uri);
+      Alert.alert('Código QR guardado', 'La imagen se guardó correctamente en tus fotos.');
+    } catch {
+      Alert.alert('No se pudo guardar', 'Intenta descargar el código QR nuevamente.');
+    } finally {
+      this.setState({ descargandoQr: false });
+    }
+  };
+
   render() {
     const {
       form,
@@ -412,6 +430,7 @@ export class ReservasScreen extends Component<ReservasProps, State> {
       errorModelos,
       errores,
       guardandoReserva,
+      descargandoQr,
     } = this.state;
     const coloresDisponibles = form.modelo?.colores ?? [];
     const hayErrorres = Object.keys(errores).length > 0;
@@ -439,7 +458,9 @@ export class ReservasScreen extends Component<ReservasProps, State> {
           <View style={styles.banner}>
             <View style={styles.bannerText}>
               <Text style={styles.bannerTitle}>{'Reserva ahora,\nmaneja el futuro'}</Text>
-              <Text style={styles.bannerSubtitle}>{'Garantiza tu lugar con\nsolo $1,000 USD'}</Text>
+              <Text style={styles.bannerSubtitle}>
+                {'Completa tus datos y\nconfirma tu reserva'}
+              </Text>
             </View>
             <View style={styles.bannerIconWrap}>
               <MaterialCommunityIcons name="car-sports" size={70} color={COLORS.white} />
@@ -567,11 +588,10 @@ export class ReservasScreen extends Component<ReservasProps, State> {
             )}
             {errores.color && <Text style={styles.fieldError}>{errores.color}</Text>}
 
-            {/* Precio reserva */}
             <BotonAnimado
               style={[styles.submitButton, styles.submitButtonActive]}
               onPress={this.handleReservar}>
-              <Text style={styles.primaryButtonText}>{'CONFIRMAR Y PAGAR RESERVA'}</Text>
+              <Text style={styles.primaryButtonText}>{'CONFIRMAR RESERVA'}</Text>
             </BotonAnimado>
 
             {!isFormValid && !hayErrorres && (
@@ -590,73 +610,105 @@ export class ReservasScreen extends Component<ReservasProps, State> {
         />
 
         {/* Modal de éxito */}
-        <Modal visible={exitoVisible} animationType="fade" transparent>
-          <View style={styles.modalOverlay}>
+        <Modal
+          visible={exitoVisible}
+          animationType="fade"
+          transparent
+          statusBarTranslucent
+          onRequestClose={() => this.setState({ exitoVisible: false })}>
+          <View style={styles.successOverlay}>
             <View style={styles.successSheet}>
-              <View style={styles.successIconWrap}>
-                <MaterialCommunityIcons name="check" size={30} color={COLORS.white} />
+              <View style={styles.successHeader}>
+                <View style={styles.successHeaderSpacer} />
+                <Text style={styles.successTitle}>{'¡RESERVA EXITOSA!'}</Text>
+                <BotonAnimado
+                  style={styles.successCloseButton}
+                  onPress={() => this.setState({ exitoVisible: false })}
+                  accessibilityLabel="Cerrar confirmación">
+                  <MaterialCommunityIcons name="close" size={20} color={COLORS.grayText} />
+                </BotonAnimado>
               </View>
-              <Text style={styles.successTitle}>{'¡RESERVA EXITOSA!'}</Text>
-
-              <View style={styles.successCarPlaceholder}>
-                <MaterialCommunityIcons name="car" size={56} color={COLORS.blue} />
-              </View>
-
-              <View style={styles.infoSection}>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{'Vehículo'}</Text>
-                  <Text style={styles.infoValue}>{form.modelo?.nombre}</Text>
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.successScrollContent}>
+                <View style={styles.successIconWrap}>
+                  <MaterialCommunityIcons name="check" size={30} color={COLORS.white} />
                 </View>
-                <View style={styles.divider} />
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{'Color'}</Text>
-                  <Text style={styles.infoValue}>{form.color?.Color}</Text>
+                <View style={styles.successCarPlaceholder}>
+                  <MaterialCommunityIcons name="car" size={56} color={COLORS.blue} />
                 </View>
-                <View style={styles.divider} />
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{'Nº Confirmación'}</Text>
-                  <Text style={styles.confirmationValue}>{confirmacion}</Text>
+
+                <View style={styles.infoSection}>
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>{'Vehículo'}</Text>
+                    <Text style={styles.infoValue}>{form.modelo?.nombre}</Text>
+                  </View>
+                  <View style={styles.divider} />
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>{'Color'}</Text>
+                    <Text style={styles.infoValue}>{form.color?.Color}</Text>
+                  </View>
+                  <View style={styles.divider} />
+                  <View style={styles.infoRow}>
+                    <Text style={styles.infoLabel}>{'Nº Confirmación'}</Text>
+                    <Text style={styles.confirmationValue}>{confirmacion}</Text>
+                  </View>
+                  {reservaCreada && (
+                    <>
+                      <View style={styles.divider} />
+                      <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>{'Fecha'}</Text>
+                        <Text style={styles.infoValue}>{reservaCreada.Fecha_Reserva}</Text>
+                      </View>
+                      <View style={styles.divider} />
+                      <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>{'Estado'}</Text>
+                        <Text style={styles.infoValue}>{reservaCreada.Estado}</Text>
+                      </View>
+                    </>
+                  )}
                 </View>
-                {reservaCreada && (
-                  <>
-                    <View style={styles.divider} />
-                    <View style={styles.infoRow}>
-                      <Text style={styles.infoLabel}>{'Fecha'}</Text>
-                      <Text style={styles.infoValue}>{reservaCreada.Fecha_Reserva}</Text>
-                    </View>
-                    <View style={styles.divider} />
-                    <View style={styles.infoRow}>
-                      <Text style={styles.infoLabel}>{'Estado'}</Text>
-                      <Text style={styles.infoValue}>{reservaCreada.Estado}</Text>
-                    </View>
-                  </>
-                )}
-              </View>
 
-              <View style={styles.nextStepsBox}>
-                <Text style={styles.nextStepsTitle}>{'Próximos Pasos'}</Text>
-                <Text style={styles.nextStepsItem}>{'• Revisa tu correo para más detalles'}</Text>
-                <Text style={styles.nextStepsItem}>
-                  {'• Un asesor de Voltus se pondrá en contacto'}
-                </Text>
-              </View>
+                <View style={styles.nextStepsBox}>
+                  <Text style={styles.nextStepsTitle}>{'Próximos Pasos'}</Text>
+                  <Text style={styles.nextStepsItem}>
+                    {'• Un asesor de QuantumApp se pondrá en contacto'}
+                  </Text>
+                </View>
 
-              <ReservaQr codigo={confirmacion} />
+                <ViewShot ref={this.qrRef} style={styles.qrDownloadFrame}>
+                  <ReservaQr codigo={confirmacion} />
+                </ViewShot>
 
-              <BotonAnimado
-                style={styles.primaryButton}
-                onPress={() =>
-                  this.setState({
-                    exitoVisible: false,
-                    form: { nombres: '', apellidos: '', cedula: '', modelo: null, color: null },
-                    confirmacion: '',
-                    reservaCreada: null,
-                    errores: {},
-                    intentado: false,
-                  })
-                }>
-                <Text style={styles.primaryButtonText}>{'IR A INICIO'}</Text>
-              </BotonAnimado>
+                <BotonAnimado
+                  style={styles.downloadQrButton}
+                  onPress={this.handleDescargarQr}
+                  disabled={descargandoQr}>
+                  {descargandoQr ? (
+                    <ActivityIndicator color={COLORS.white} />
+                  ) : (
+                    <>
+                      <MaterialCommunityIcons name="download" size={18} color={COLORS.white} />
+                      <Text style={styles.primaryButtonText}>{'Descargar código QR'}</Text>
+                    </>
+                  )}
+                </BotonAnimado>
+
+                <BotonAnimado
+                  style={styles.primaryButton}
+                  onPress={() =>
+                    this.setState({
+                      exitoVisible: false,
+                      form: { nombres: '', apellidos: '', cedula: '', modelo: null, color: null },
+                      confirmacion: '',
+                      reservaCreada: null,
+                      errores: {},
+                      intentado: false,
+                    })
+                  }>
+                  <Text style={styles.primaryButtonText}>{'IR A INICIO'}</Text>
+                </BotonAnimado>
+              </ScrollView>
             </View>
           </View>
         </Modal>

@@ -565,3 +565,24 @@ consulta agrupa por tienda y coordenadas, filtra disponibilidad y stock, y devue
 conteo de ofertas. El Frontend reutiliza `MapaLugar` y `useRutaCercana`; talleres y tiendas
 comparten interaccion, pero se distinguen por icono y color. El cambio de nombre del sidebar
 es solo de presentacion y no cambia permisos.
+
+20. **Mejoras visuales y de experiencia en Mobile (diciembre de 2026)**: se mantuvo la
+separacion de responsabilidades existente y se limitaron los cambios al frontend movil.
+`VehiculosScreen` usa fotografias y galerias locales de `Mobile/assets`; el detalle conserva
+los datos de la API y agrega flechas, indicadores, autoplay de 4 segundos, ciclo circular y
+pausa temporal del carrusel. Las cards del catalogo usan una division negra de 1px entre la
+imagen y la informacion.
+
+21. **Reserva gratuita y confirmacion QR en Mobile**: no se creo ningun endpoint ni se altero
+la base de datos. `ReservasScreen` conserva `POST /api/reservas`, elimina lenguaje de pago y
+recibe el `Codigo_Reserva` real. `ReservaQr` mantiene la matriz y el contenido del QR; el modal
+centrado con `ScrollView` lo muestra completo y `react-native-view-shot@4.0.3` captura el marco
+blanco como PNG. `expo-media-library@18.2.1` solicita permiso y guarda el archivo en la galeria.
+La escritura en galeria requiere validacion manual en Expo Go o Development Build con permisos
+del dispositivo.
+
+22. **Ajustes visuales sin cambio de logica**: los mapas de Cliente solo ampliaron sus alturas
+a 720px (Estaciones) y 640px (Talleres); OSRM, geolocalizacion, marcadores y rutas permanecen
+sin cambios. El login solo reordena Google sobre el acceso normal y conserva OAuth/Client ID.
+El FAB del chatbot añade un borde negro de 1px. No se modificaron Backend, PostgreSQL ni la
+plataforma web.

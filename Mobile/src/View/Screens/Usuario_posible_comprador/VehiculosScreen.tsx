@@ -207,11 +207,14 @@ const VehiculosScreen = () => {
   const [selectedModel, setSelectedModel] = useState<CarModel | null>(null);
   const [selectedColors, setSelectedColors] = useState<Record<string, number>>({});
   const [imageIndex, setImageIndex] = useState(0);
+  const [autoPlayPausado, setAutoPlayPausado] = useState(false);
   const [specIndex, setSpecIndex] = useState(0);
   const [modelos, setModelos] = useState<CarModel[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const specRef = useRef<FlatList>(null);
+  const carouselRef = useRef<ScrollView>(null);
+  const reanudarAutoPlayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -243,6 +246,51 @@ const VehiculosScreen = () => {
       activo = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!selectedModel || selectedModel.photoGallery.length < 2 || autoPlayPausado) return;
+
+    const intervalo = setInterval(() => {
+      setImageIndex((indiceActual) => {
+        const siguiente = (indiceActual + 1) % selectedModel.photoGallery.length;
+        carouselRef.current?.scrollTo({
+          x: siguiente * DETAIL_CAROUSEL_WIDTH,
+          animated: true,
+        });
+        return siguiente;
+      });
+    }, 4000);
+
+    return () => clearInterval(intervalo);
+  }, [autoPlayPausado, selectedModel]);
+
+  useEffect(() => {
+    return () => {
+      if (reanudarAutoPlayRef.current) clearTimeout(reanudarAutoPlayRef.current);
+    };
+  }, []);
+
+  const pausarAutoPlay = () => {
+    setAutoPlayPausado(true);
+    if (reanudarAutoPlayRef.current) clearTimeout(reanudarAutoPlayRef.current);
+    reanudarAutoPlayRef.current = setTimeout(() => {
+      setAutoPlayPausado(false);
+    }, 8000);
+  };
+
+  const cambiarImagen = (direccion: number) => {
+    if (!selectedModel || selectedModel.photoGallery.length < 2) return;
+    pausarAutoPlay();
+    setImageIndex((indiceActual) => {
+      const total = selectedModel.photoGallery.length;
+      const siguiente = (indiceActual + direccion + total) % total;
+      carouselRef.current?.scrollTo({
+        x: siguiente * DETAIL_CAROUSEL_WIDTH,
+        animated: true,
+      });
+      return siguiente;
+    });
+  };
 
   // ── VISTA DETALLE ────────────────────────────────────────────────
   if (selectedModel) {
@@ -284,10 +332,12 @@ const VehiculosScreen = () => {
             {model.photoGallery.length > 0 ? (
               <>
                 <ScrollView
+                  ref={carouselRef}
                   horizontal
                   pagingEnabled
                   showsHorizontalScrollIndicator={false}
                   style={styles.imageCarousel}
+                  onScrollBeginDrag={pausarAutoPlay}
                   onMomentumScrollEnd={(event) => {
                     setImageIndex(
                       Math.round(event.nativeEvent.contentOffset.x / DETAIL_CAROUSEL_WIDTH)
@@ -299,6 +349,18 @@ const VehiculosScreen = () => {
                     </View>
                   ))}
                 </ScrollView>
+                <BotonAnimado
+                  style={[styles.carouselButton, styles.carouselButtonLeft]}
+                  onPress={() => cambiarImagen(-1)}
+                  accessibilityLabel="Imagen anterior">
+                  <MaterialCommunityIcons name="chevron-left" size={24} color={WHITE} />
+                </BotonAnimado>
+                <BotonAnimado
+                  style={[styles.carouselButton, styles.carouselButtonRight]}
+                  onPress={() => cambiarImagen(1)}
+                  accessibilityLabel="Imagen siguiente">
+                  <MaterialCommunityIcons name="chevron-right" size={24} color={WHITE} />
+                </BotonAnimado>
                 <View style={styles.imageDotsRow}>
                   {model.photoGallery.map((_, index) => (
                     <View
@@ -436,7 +498,6 @@ const VehiculosScreen = () => {
             <MaterialCommunityIcons name="calendar-check" size={18} color={WHITE} />
             <Text style={styles.ctaButtonText}>RESERVAR ESTE MODELO</Text>
           </BotonAnimado>
-          <Text style={styles.ctaNote}>El precio de reserva es reembolsable</Text>
         </ScrollView>
       </View>
     );
@@ -473,10 +534,37 @@ const VehiculosScreen = () => {
                 style={[styles.modelCard, shadowListCard]}
                 onPress={() => {
                   setImageIndex(0);
+                  setAutoPlayPausado(false);
                   setSelectedModel(model);
                 }}
                 activeOpacity={0.85}>
                 <Text style={styles.modelIndex}>{index + 1}.</Text>
+
+                <View style={styles.modelRight}>
+                  {model.photoUrl ? (
+                    <Image source={model.photoUrl} style={styles.modelImage} resizeMode="contain" />
+                  ) : (
+                    <View style={styles.modelPhotoBox}>
+                      <MaterialCommunityIcons name="image-outline" size={22} color={TEXT_SOFT} />
+                      <Text style={styles.modelPhotoLabel}>Foto</Text>
+                    </View>
+                  )}
+                  <View
+                    style={[
+                      styles.modelPriceBadge,
+                      { backgroundColor: `${GREEN}15`, borderColor: `${GREEN}44` },
+                    ]}>
+                    <Text style={styles.modelPriceText}>{model.price}</Text>
+                  </View>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={18}
+                    color={TEXT_SOFT}
+                    style={{ alignSelf: 'flex-end', marginTop: 4 }}
+                  />
+                </View>
+
+                <View style={styles.modelDivider} />
 
                 <View style={styles.modelInfo}>
                   <View style={styles.modelNameRow}>
@@ -512,30 +600,6 @@ const VehiculosScreen = () => {
                   <Text style={styles.modelColorName}>
                     {activeColor?.name ?? 'Sin colores disponibles'}
                   </Text>
-                </View>
-
-                <View style={styles.modelRight}>
-                  {model.photoUrl ? (
-                    <Image source={model.photoUrl} style={styles.modelImage} resizeMode="contain" />
-                  ) : (
-                    <View style={styles.modelPhotoBox}>
-                      <MaterialCommunityIcons name="image-outline" size={22} color={TEXT_SOFT} />
-                      <Text style={styles.modelPhotoLabel}>Foto</Text>
-                    </View>
-                  )}
-                  <View
-                    style={[
-                      styles.modelPriceBadge,
-                      { backgroundColor: `${GREEN}15`, borderColor: `${GREEN}44` },
-                    ]}>
-                    <Text style={styles.modelPriceText}>{model.price}</Text>
-                  </View>
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={18}
-                    color={TEXT_SOFT}
-                    style={{ alignSelf: 'flex-end', marginTop: 4 }}
-                  />
                 </View>
               </BotonAnimado>
             );
