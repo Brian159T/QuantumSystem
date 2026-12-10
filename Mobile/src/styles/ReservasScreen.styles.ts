@@ -230,29 +230,6 @@ export const styles = StyleSheet.create({
     color: '#6b7a99',
   },
 
-  // Precio reserva
-  reservePriceRow: {
-    marginBottom: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#000000',
-    backgroundColor: '#e8f8f0',
-    padding: 14,
-  },
-  reservePriceLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#000000',
-  },
-  reservePriceValue: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#000000',
-  },
-
   submitButton: {
     alignItems: 'center',
     borderRadius: 16,
@@ -266,6 +243,12 @@ export const styles = StyleSheet.create({
   },
   helperText: {
     marginTop: 10,
+    textAlign: 'center',
+    fontSize: 12,
+    color: '#6b7a99',
+  },
+  emptyText: {
+    paddingVertical: 14,
     textAlign: 'center',
     fontSize: 12,
     color: '#6b7a99',

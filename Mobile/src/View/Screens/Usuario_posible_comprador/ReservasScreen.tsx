@@ -1,4 +1,4 @@
-import BotonAnimado from '../../components/BotonAnimado'
+import BotonAnimado from '../../components/BotonAnimado';
 import React, { Component } from 'react';
 import {
   View,
@@ -13,9 +13,10 @@ import {
   Alert,
 } from 'react-native';
 import LoginButton from '../../components/LoginButton';
+import ReservaQr from '../../components/ReservaQr';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ColoresService from '../../../Model/ColoresService';
-import ReservasService from '../../../Model/ReservasService';
+import ReservasService, { ReservaCreada } from '../../../Model/ReservasService';
 import VehiculosService from '../../../Model/VehiculosService';
 import { styles, COLORS } from '../../../styles/ReservasScreen.styles';
 
@@ -25,6 +26,24 @@ interface Modelo {
   id: string;
   nombre: string;
   precio: string;
+  colores: ColorDisponible[];
+}
+
+interface ReservasProps {
+  route?: {
+    params?: {
+      modelo?: string;
+      colorId?: number;
+    };
+  };
+}
+
+function normalizarModelo(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
 }
 
 interface ColorDisponible {
@@ -220,9 +239,7 @@ interface State {
   modalVisible: boolean;
   exitoVisible: boolean;
   confirmacion: string;
-  colores: ColorDisponible[];
-  cargandoColores: boolean;
-  errorColores: string | null;
+  reservaCreada: ReservaCreada | null;
   modelos: Modelo[];
   cargandoModelos: boolean;
   errorModelos: string | null;
@@ -231,15 +248,13 @@ interface State {
   guardandoReserva: boolean;
 }
 
-export class ReservasScreen extends Component<object, State> {
+export class ReservasScreen extends Component<ReservasProps, State> {
   state: State = {
     form: { nombres: '', apellidos: '', cedula: '', modelo: null, color: null },
     modalVisible: false,
     exitoVisible: false,
     confirmacion: '',
-    colores: [],
-    cargandoColores: true,
-    errorColores: null,
+    reservaCreada: null,
     modelos: [],
     cargandoModelos: true,
     errorModelos: null,
@@ -249,35 +264,69 @@ export class ReservasScreen extends Component<object, State> {
   };
 
   componentDidMount() {
-    this.cargarColores();
     this.cargarModelos();
   }
 
-  cargarColores = async () => {
-    try {
-      this.setState({ cargandoColores: true, errorColores: null });
-      const data = await ColoresService.obtenerColores();
-      const colores: ColorDisponible[] = data.map((c) => ({
-        id_color: c.id_color,
-        Color: c.Color,
-        hex: HEX_POR_NOMBRE[c.Color] || '#94a3b8',
-      }));
-      this.setState({ colores, cargandoColores: false });
-    } catch {
-      this.setState({ cargandoColores: false, errorColores: 'No se pudieron cargar los colores' });
+  componentDidUpdate(prevProps: ReservasProps) {
+    const modeloAnterior = prevProps.route?.params?.modelo;
+    const modeloActual = this.props.route?.params?.modelo;
+    const colorAnterior = prevProps.route?.params?.colorId;
+    const colorActual = this.props.route?.params?.colorId;
+    if (modeloActual && (modeloActual !== modeloAnterior || colorActual !== colorAnterior)) {
+      this.seleccionarModeloPorNombre(modeloActual, this.props.route?.params?.colorId);
     }
+  }
+
+  seleccionarModeloPorNombre = (nombre: string, colorId?: number) => {
+    const objetivo = normalizarModelo(nombre);
+    const modelo = this.state.modelos.find((item) => {
+      const disponible = normalizarModelo(item.nombre);
+      if (disponible === objetivo) return true;
+      if (objetivo === 'KAIYI EQUTE') return disponible === 'VOLTUS DRIFT';
+      if (objetivo === 'NEXUS PLUS') return disponible === 'VOLTUS APEX';
+      if (objetivo === 'E4 MONTANERO') return disponible === 'VOLTUS NOVA';
+      return false;
+    });
+    if (modelo) this.handleSeleccionarModelo(modelo, colorId);
   };
 
   cargarModelos = async () => {
     try {
       this.setState({ cargandoModelos: true, errorModelos: null });
-      const data = await VehiculosService.obtenerVehiculos();
+      const [data, coloresBD] = await Promise.all([
+        VehiculosService.obtenerVehiculos(),
+        ColoresService.obtenerColores(),
+      ]);
+      const coloresPorId = new Map(
+        coloresBD.map((color) => [
+          color.id_color,
+          {
+            id_color: color.id_color,
+            Color: color.Color,
+            hex: HEX_POR_NOMBRE[color.Color] || '#94a3b8',
+          },
+        ])
+      );
       const modelos: Modelo[] = data.map((v) => ({
         id: String(v.id_vehiculo),
         nombre: v.Nombre_Modelo,
         precio: formatearPrecio(v.Precio_USD),
+        colores:
+          v.colores?.map((color) => ({
+            id_color: color.id_color,
+            Color: color.Color,
+            hex: HEX_POR_NOMBRE[color.Color] || '#94a3b8',
+          })) ??
+          (v.id_color != null && coloresPorId.has(v.id_color)
+            ? [coloresPorId.get(v.id_color)!]
+            : []),
       }));
-      this.setState({ modelos, cargandoModelos: false });
+      this.setState({ modelos, cargandoModelos: false }, () => {
+        const modeloInicial = this.props.route?.params?.modelo;
+        if (modeloInicial) {
+          this.seleccionarModeloPorNombre(modeloInicial, this.props.route?.params?.colorId);
+        }
+      });
     } catch {
       this.setState({ cargandoModelos: false, errorModelos: 'No se pudieron cargar los modelos' });
     }
@@ -291,9 +340,17 @@ export class ReservasScreen extends Component<object, State> {
     });
   };
 
-  handleSeleccionarModelo = (modelo: Modelo) => {
+  handleSeleccionarModelo = (modelo: Modelo, colorId?: number) => {
     this.setState((prev) => {
-      const form = { ...prev.form, modelo };
+      const colorConservado = modelo.colores.find((color) => color.id_color === colorId);
+      const colorAnterior = modelo.colores.find(
+        (color) => color.id_color === prev.form.color?.id_color
+      );
+      const form = {
+        ...prev.form,
+        modelo,
+        color: colorConservado ?? colorAnterior ?? modelo.colores[0] ?? null,
+      };
       const errores = prev.intentado ? validarCampos(form) : prev.errores;
       return { form, errores };
     });
@@ -320,19 +377,22 @@ export class ReservasScreen extends Component<object, State> {
     const { form } = this.state;
     this.setState({ guardandoReserva: true });
     try {
-      await ReservasService.crearReserva({
+      const reserva = await ReservasService.crearReserva({
         nombres: form.nombres.trim(),
         apellidos: form.apellidos.trim(),
         cedula_identidad: form.cedula.trim(),
         modelo: form.modelo!.nombre,
         color: form.color!.id_color,
       });
-      const codigo = 'VT-' + Math.floor(1000 + Math.random() * 9000) + '-ABC';
+      if (!reserva?.Codigo_Reserva) {
+        throw new Error('La base de datos no devolvió el código de reserva generado.');
+      }
       this.setState({
         modalVisible: false,
         guardandoReserva: false,
         exitoVisible: true,
-        confirmacion: codigo,
+        confirmacion: reserva.Codigo_Reserva,
+        reservaCreada: reserva,
       });
     } catch {
       this.setState({ guardandoReserva: false });
@@ -346,15 +406,14 @@ export class ReservasScreen extends Component<object, State> {
       modalVisible,
       exitoVisible,
       confirmacion,
-      colores,
-      cargandoColores,
-      errorColores,
+      reservaCreada,
       modelos,
       cargandoModelos,
       errorModelos,
       errores,
       guardandoReserva,
     } = this.state;
+    const coloresDisponibles = form.modelo?.colores ?? [];
     const hayErrorres = Object.keys(errores).length > 0;
     const isFormValid =
       form.nombres.trim() &&
@@ -471,13 +530,9 @@ export class ReservasScreen extends Component<object, State> {
             <Text style={[styles.formSectionTitle, styles.formSectionTitleMt]}>
               {'Elige tu Color'}
             </Text>
-            {cargandoColores ? (
-              <ActivityIndicator color={COLORS.primary} style={{ marginVertical: 16 }} />
-            ) : errorColores ? (
-              <Text style={styles.fieldError}>{errorColores}</Text>
-            ) : (
+            {coloresDisponibles.length > 0 ? (
               <View style={styles.colorsWrap}>
-                {colores.map((c) => {
+                {coloresDisponibles.map((c) => {
                   const selected = form.color?.id_color === c.id_color;
                   return (
                     <BotonAnimado
@@ -505,29 +560,17 @@ export class ReservasScreen extends Component<object, State> {
                   );
                 })}
               </View>
+            ) : form.modelo ? (
+              <Text style={styles.emptyText}>{'No hay colores disponibles para este modelo'}</Text>
+            ) : (
+              <Text style={styles.emptyText}>{'Primero selecciona un modelo'}</Text>
             )}
             {errores.color && <Text style={styles.fieldError}>{errores.color}</Text>}
 
             {/* Precio reserva */}
-            <View style={styles.reservePriceRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <MaterialCommunityIcons
-                  name="credit-card-outline"
-                  size={20}
-                  color="#000000"
-                />
-                <Text style={styles.reservePriceLabel}>{'Precio de Reserva'}</Text>
-              </View>
-              <Text style={styles.reservePriceValue}>{'$1,000 USD'}</Text>
-            </View>
-
             <BotonAnimado
-              style={[
-                styles.submitButton,
-                styles.submitButtonActive,
-              ]}
-              onPress={this.handleReservar}
-            >
+              style={[styles.submitButton, styles.submitButtonActive]}
+              onPress={this.handleReservar}>
               <Text style={styles.primaryButtonText}>{'CONFIRMAR Y PAGAR RESERVA'}</Text>
             </BotonAnimado>
 
@@ -571,14 +614,23 @@ export class ReservasScreen extends Component<object, State> {
                 </View>
                 <View style={styles.divider} />
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{'Costo Reserva'}</Text>
-                  <Text style={styles.infoValue}>{'$1,000 USD'}</Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.infoRow}>
                   <Text style={styles.infoLabel}>{'Nº Confirmación'}</Text>
                   <Text style={styles.confirmationValue}>{confirmacion}</Text>
                 </View>
+                {reservaCreada && (
+                  <>
+                    <View style={styles.divider} />
+                    <View style={styles.infoRow}>
+                      <Text style={styles.infoLabel}>{'Fecha'}</Text>
+                      <Text style={styles.infoValue}>{reservaCreada.Fecha_Reserva}</Text>
+                    </View>
+                    <View style={styles.divider} />
+                    <View style={styles.infoRow}>
+                      <Text style={styles.infoLabel}>{'Estado'}</Text>
+                      <Text style={styles.infoValue}>{reservaCreada.Estado}</Text>
+                    </View>
+                  </>
+                )}
               </View>
 
               <View style={styles.nextStepsBox}>
@@ -589,12 +641,16 @@ export class ReservasScreen extends Component<object, State> {
                 </Text>
               </View>
 
+              <ReservaQr codigo={confirmacion} />
+
               <BotonAnimado
                 style={styles.primaryButton}
                 onPress={() =>
                   this.setState({
                     exitoVisible: false,
                     form: { nombres: '', apellidos: '', cedula: '', modelo: null, color: null },
+                    confirmacion: '',
+                    reservaCreada: null,
                     errores: {},
                     intentado: false,
                   })

@@ -100,6 +100,9 @@ export const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: GREEN,
   },
+  headerEstadoError: {
+    backgroundColor: '#f87171',
+  },
   headerEstadoTexto: {
     fontSize: 11,
     color: TEXTO_SECUNDARIO,
@@ -152,6 +155,28 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     fontSize: 10,
     color: 'rgba(255,255,255,0.50)',
+  },
+  fuentesTexto: {
+    marginTop: 6,
+    fontSize: 10,
+    color: 'rgba(255,255,255,0.55)',
+  },
+  sugerencias: {
+    paddingHorizontal: 14,
+    paddingBottom: 8,
+    gap: 6,
+  },
+  sugerencia: {
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(47,182,118,0.25)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  sugerenciaTexto: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.72)',
   },
 
   inputBar: {

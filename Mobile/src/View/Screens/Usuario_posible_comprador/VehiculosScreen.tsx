@@ -1,4 +1,4 @@
-import BotonAnimado from '../../components/BotonAnimado'
+import BotonAnimado from '../../components/BotonAnimado';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -11,8 +11,11 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   ActivityIndicator,
+  ImageSourcePropType,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import LoginButton from '../../components/LoginButton';
 import VehiculosService, { Vehiculo } from '../../../Model/VehiculosService';
 import ColoresService, { Color } from '../../../Model/ColoresService';
@@ -27,8 +30,14 @@ import {
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SPEC_CARD_WIDTH = SCREEN_WIDTH - 40;
+const DETAIL_CAROUSEL_WIDTH = SCREEN_WIDTH - 72;
 
-type CarColor = { name: string; hex: string };
+type CarColor = { id_color?: number; name: string; hex: string };
+type InvitadoTabParamList = {
+  Inicio: undefined;
+  Vehiculos: undefined;
+  Reservas: { modelo: string; colorId?: number };
+};
 type CarModel = {
   id: string;
   name: string;
@@ -38,10 +47,63 @@ type CarModel = {
   battery: string;
   topSpeed: string;
   charge: string;
-  seats: number;
+  seats: string;
   drive: string;
-  photoUrl: string | null;
+  photoUrl: ImageSourcePropType | null;
+  photoGallery: ImageSourcePropType[];
   colors: CarColor[];
+};
+
+const FOTOS_VEHICULOS = {
+  equte: require('../../../../assets/Equte/Equte completo blanco.png'),
+  nexus: require('../../../../assets/Nexus/nexus plus blanco.jpeg'),
+  e4: require('../../../../assets/E4/E4 Montanero portada 4.png'),
+  streetHunterPro: require('../../../../assets/TSSTREETHUNTERPRO/ts street hunter pro.png'),
+  streetHunter: require('../../../../assets/ts street hunter/TS Street Hunter.png'),
+  trooper: require('../../../../assets/Trooper/DSC_5125.jpg'),
+};
+
+const GALERIAS_VEHICULOS: Record<string, ImageSourcePropType[]> = {
+  equte: [
+    require('../../../../assets/Equte/Equte blanco copy.png'),
+    require('../../../../assets/Equte/Equte botones copy 2.png'),
+    require('../../../../assets/Equte/Equte gris copy.png'),
+    require('../../../../assets/Equte/Equte palanca copy 2.png'),
+    require('../../../../assets/Equte/Equte pantalla copy 2.png'),
+    require('../../../../assets/Equte/Equte volante copy 2.png'),
+  ],
+  nexus: [
+    require('../../../../assets/Nexus/DSC_6437.jpg'),
+    require('../../../../assets/Nexus/DSC_6448.jpg'),
+    require('../../../../assets/Nexus/DSC_6474.jpg'),
+    require('../../../../assets/Nexus/DSC_6505.jpg'),
+    require('../../../../assets/Nexus/Volante nexus plus.png'),
+    require('../../../../assets/Nexus/Caja nexus plus.png'),
+  ],
+  e4: [
+    require('../../../../assets/E4/E4 blanca.png'),
+    require('../../../../assets/E4/E4 Gris claro.png'),
+    require('../../../../assets/E4/E4 Montanero Botones 2.png'),
+    require('../../../../assets/E4/E4 Montanero botones.png'),
+    require('../../../../assets/E4/E4 Montanero conector.png'),
+  ],
+  streetHunterPro: [
+    require('../../../../assets/TSSTREETHUNTERPRO/ts street hunter pro (doble batería).png'),
+    require('../../../../assets/TSSTREETHUNTERPRO/ts street hunter pro.png'),
+    require('../../../../assets/TSSTREETHUNTERPRO/ts street hunter pro rueda piscina.webp'),
+  ],
+  streetHunter: [
+    require('../../../../assets/ts street hunter/6-4.webp'),
+    require('../../../../assets/ts street hunter/rueda atras.webp'),
+    require('../../../../assets/ts street hunter/Transmision.webp'),
+    require('../../../../assets/ts street hunter/ts-street-hunter-pro-1-1.webp'),
+  ],
+  trooper: [
+    require('../../../../assets/Trooper/DSC_3827.jpg'),
+    require('../../../../assets/Trooper/DSC_3831.jpg'),
+    require('../../../../assets/Trooper/DSC_3835.jpg'),
+    require('../../../../assets/Trooper/DSC_3848.jpg'),
+  ],
 };
 
 const HEX_POR_NOMBRE: Record<string, string> = {
@@ -63,12 +125,47 @@ function vehiculoColors(v: Vehiculo, colorPorId: Map<number, CarColor>): CarColo
   const colorsApi = v.colores?.filter((c) => c && c.id_color != null);
   if (colorsApi && colorsApi.length > 0) {
     return colorsApi.map((c) => ({
+      id_color: c.id_color,
       name: c.Color,
       hex: HEX_POR_NOMBRE[c.Color] || '#94a3b8',
     }));
   }
   const colorBase = v.id_color != null ? colorPorId.get(v.id_color) : undefined;
-  return colorBase ? [colorBase] : [{ name: 'N/D', hex: '#94a3b8' }];
+  return colorBase ? [colorBase] : [];
+}
+
+function normalizarNombreModelo(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+}
+
+function obtenerFotoVehiculo(nombre: string): ImageSourcePropType | null {
+  const modelo = normalizarNombreModelo(nombre);
+  if (modelo.includes('EQUTE') || modelo.includes('DRIFT')) return FOTOS_VEHICULOS.equte;
+  if (modelo.includes('NEXUS') || modelo.includes('APEX')) return FOTOS_VEHICULOS.nexus;
+  if (modelo.includes('E4') || modelo.includes('MONTA') || modelo.includes('NOVA')) {
+    return FOTOS_VEHICULOS.e4;
+  }
+  if (modelo.includes('STREET HUNTER PRO')) return FOTOS_VEHICULOS.streetHunterPro;
+  if (modelo.includes('STREET HUNTER')) return FOTOS_VEHICULOS.streetHunter;
+  if (modelo.includes('TROOPER')) return FOTOS_VEHICULOS.trooper;
+  return null;
+}
+
+function obtenerGaleriaVehiculo(nombre: string): ImageSourcePropType[] {
+  const modelo = normalizarNombreModelo(nombre);
+  if (modelo.includes('EQUTE') || modelo.includes('DRIFT')) return GALERIAS_VEHICULOS.equte;
+  if (modelo.includes('NEXUS') || modelo.includes('APEX')) return GALERIAS_VEHICULOS.nexus;
+  if (modelo.includes('E4') || modelo.includes('MONTA') || modelo.includes('NOVA')) {
+    return GALERIAS_VEHICULOS.e4;
+  }
+  if (modelo.includes('STREET HUNTER PRO')) return GALERIAS_VEHICULOS.streetHunterPro;
+  if (modelo.includes('STREET HUNTER')) return GALERIAS_VEHICULOS.streetHunter;
+  if (modelo.includes('TROOPER')) return GALERIAS_VEHICULOS.trooper;
+  return [];
 }
 
 function mapearVehiculo(v: Vehiculo, colorPorId: Map<number, CarColor>): CarModel {
@@ -81,9 +178,10 @@ function mapearVehiculo(v: Vehiculo, colorPorId: Map<number, CarColor>): CarMode
     battery: v.Capacidad_Bateria,
     topSpeed: v.Velocidad_Maxima,
     charge: v.Carga_Rapida,
-    seats: Number(v.Nro_Asientos) || 5,
+    seats: v.Nro_Asientos,
     drive: v.Traccion,
-    photoUrl: null,
+    photoUrl: obtenerFotoVehiculo(v.Nombre_Modelo),
+    photoGallery: obtenerGaleriaVehiculo(v.Nombre_Modelo),
     colors: vehiculoColors(v, colorPorId),
   };
 }
@@ -105,8 +203,10 @@ const shadowSwatch = { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4,
 const LIGHT_HEX = ['#f5f5f5', '#f0f0f0', '#e8edf2', '#f0ead0', '#dce8f0'];
 
 const VehiculosScreen = () => {
+  const navigation = useNavigation<BottomTabNavigationProp<InvitadoTabParamList>>();
   const [selectedModel, setSelectedModel] = useState<CarModel | null>(null);
   const [selectedColors, setSelectedColors] = useState<Record<string, number>>({});
+  const [imageIndex, setImageIndex] = useState(0);
   const [specIndex, setSpecIndex] = useState(0);
   const [modelos, setModelos] = useState<CarModel[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -124,7 +224,11 @@ const VehiculosScreen = () => {
         if (!activo) return;
         const colorPorId = new Map<number, CarColor>();
         colores.forEach((c: Color) => {
-          colorPorId.set(c.id_color, { name: c.Color, hex: HEX_POR_NOMBRE[c.Color] || '#94a3b8' });
+          colorPorId.set(c.id_color, {
+            id_color: c.id_color,
+            name: c.Color,
+            hex: HEX_POR_NOMBRE[c.Color] || '#94a3b8',
+          });
         });
         setModelos(vehiculos.map((v) => mapearVehiculo(v, colorPorId)));
         setCargando(false);
@@ -175,13 +279,35 @@ const VehiculosScreen = () => {
           </View>
 
           {/* Imagen */}
-          <View style={[styles.imageWrap, { backgroundColor: `${activeColor.hex}22` }]}>
-            {model.photoUrl ? (
-              <Image
-                source={{ uri: model.photoUrl }}
-                style={styles.detailImage}
-                resizeMode="contain"
-              />
+          <View
+            style={[styles.imageWrap, { backgroundColor: `${activeColor?.hex ?? '#94a3b8'}22` }]}>
+            {model.photoGallery.length > 0 ? (
+              <>
+                <ScrollView
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.imageCarousel}
+                  onMomentumScrollEnd={(event) => {
+                    setImageIndex(
+                      Math.round(event.nativeEvent.contentOffset.x / DETAIL_CAROUSEL_WIDTH)
+                    );
+                  }}>
+                  {model.photoGallery.map((source, index) => (
+                    <View key={index} style={{ width: DETAIL_CAROUSEL_WIDTH }}>
+                      <Image source={source} style={styles.detailImage} resizeMode="contain" />
+                    </View>
+                  ))}
+                </ScrollView>
+                <View style={styles.imageDotsRow}>
+                  {model.photoGallery.map((_, index) => (
+                    <View
+                      key={index}
+                      style={[styles.imageDot, index === imageIndex && styles.imageDotActive]}
+                    />
+                  ))}
+                </View>
+              </>
             ) : (
               <View style={styles.detailPhotoPlaceholder}>
                 <MaterialCommunityIcons name="image-outline" size={48} color={TEXT_SOFT} />
@@ -195,7 +321,9 @@ const VehiculosScreen = () => {
             <Text style={styles.cardTitle}>Colores disponibles</Text>
             <View style={styles.activeColorRow}>
               <MaterialCommunityIcons name="palette" size={13} color={GREEN} />
-              <Text style={styles.activeColorText}>{activeColor.name}</Text>
+              <Text style={styles.activeColorText}>
+                {activeColor?.name ?? 'Sin colores disponibles'}
+              </Text>
             </View>
             <View style={styles.swatchRow}>
               {model.colors.map((c, i) => (
@@ -296,7 +424,15 @@ const VehiculosScreen = () => {
           </View>
 
           {/* CTA */}
-          <BotonAnimado style={styles.ctaButton} activeOpacity={0.85}>
+          <BotonAnimado
+            style={styles.ctaButton}
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate('Reservas', {
+                modelo: model.name,
+                colorId: activeColor?.id_color,
+              })
+            }>
             <MaterialCommunityIcons name="calendar-check" size={18} color={WHITE} />
             <Text style={styles.ctaButtonText}>RESERVAR ESTE MODELO</Text>
           </BotonAnimado>
@@ -335,7 +471,10 @@ const VehiculosScreen = () => {
               <BotonAnimado
                 key={model.id}
                 style={[styles.modelCard, shadowListCard]}
-                onPress={() => setSelectedModel(model)}
+                onPress={() => {
+                  setImageIndex(0);
+                  setSelectedModel(model);
+                }}
                 activeOpacity={0.85}>
                 <Text style={styles.modelIndex}>{index + 1}.</Text>
 
@@ -370,16 +509,14 @@ const VehiculosScreen = () => {
                       />
                     ))}
                   </View>
-                  <Text style={styles.modelColorName}>{activeColor.name}</Text>
+                  <Text style={styles.modelColorName}>
+                    {activeColor?.name ?? 'Sin colores disponibles'}
+                  </Text>
                 </View>
 
                 <View style={styles.modelRight}>
                   {model.photoUrl ? (
-                    <Image
-                      source={{ uri: model.photoUrl }}
-                      style={styles.modelImage}
-                      resizeMode="contain"
-                    />
+                    <Image source={model.photoUrl} style={styles.modelImage} resizeMode="contain" />
                   ) : (
                     <View style={styles.modelPhotoBox}>
                       <MaterialCommunityIcons name="image-outline" size={22} color={TEXT_SOFT} />

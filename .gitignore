@@ -44,6 +44,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
-
+.gradle-mobile/
 # Archivos temporales de Metro
 .metro-health-check*

@@ -1,18 +1,18 @@
-import { Dimensions, StyleSheet } from 'react-native'
-export const { width: SCREEN_WIDTH } = Dimensions.get('window')
-export const CARD_WIDTH = SCREEN_WIDTH * 0.62
-export const CARD_GAP = 12
-export const CARD_SIDE_PADDING = 20
+import { Dimensions, StyleSheet } from 'react-native';
+export const { width: SCREEN_WIDTH } = Dimensions.get('window');
+export const CARD_WIDTH = SCREEN_WIDTH * 0.62;
+export const CARD_GAP = 12;
+export const CARD_SIDE_PADDING = 20;
 
-export const GREEN = '#2fb676'
-export const BLUE = '#000000'
-export const BG = '#000000'
-export const WHITE = '#ffffff'
-export const SUBTLE = '#e8edf8'
-export const TEXT_DARK = '#0d1b3e'
-export const TEXT_MID = '#4a5578'
+export const GREEN = '#2fb676';
+export const BLUE = '#000000';
+export const BG = '#000000';
+export const WHITE = '#ffffff';
+export const SUBTLE = '#e8edf8';
+export const TEXT_DARK = '#0d1b3e';
+export const TEXT_MID = '#4a5578';
 
-export const PLACEHOLDER_HERO = 'https://placehold.co/700x320/000000/FFFFFF?text=+'
+export const PLACEHOLDER_HERO = 'https://placehold.co/700x320/000000/FFFFFF?text=+';
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
@@ -39,12 +39,34 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#e8edf8',
+    borderColor: '#000000',
     backgroundColor: '#fff',
   },
-  cardImage: {
-    height: 148,
+  cardImageWrap: {
+    height: 180,
     width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    padding: 16,
+  },
+  cardImage: {
+    height: '100%',
+    width: '100%',
+  },
+  cardDivider: {
+    height: 1,
+    width: '82%',
+    alignSelf: 'center',
+    backgroundColor: '#d8dde7',
+  },
+  cardDividerAccent: {
+    height: 2,
+    width: 42,
+    alignSelf: 'center',
+    marginTop: -0.5,
+    borderRadius: 2,
+    backgroundColor: '#2fb676',
   },
   badge: {
     position: 'absolute',
@@ -73,6 +95,12 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 2,
     fontSize: 11,
+    color: '#4a5578',
+  },
+  cardDescription: {
+    marginBottom: 14,
+    fontSize: 12,
+    lineHeight: 18,
     color: '#4a5578',
   },
   infoRow: {
@@ -105,6 +133,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  cardFooter: {
+    alignItems: 'flex-end',
   },
   priceText: {
     fontSize: 18,
@@ -442,4 +473,4 @@ export const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
   },
-})
+});

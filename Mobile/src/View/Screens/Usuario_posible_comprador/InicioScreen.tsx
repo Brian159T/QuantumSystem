@@ -1,22 +1,26 @@
-import BotonAnimado from '../../components/BotonAnimado'
+import BotonAnimado from '../../components/BotonAnimado';
+import { ScrollView, Text, View, Image, StatusBar } from 'react-native';
+import React from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import LoginButton from '../../components/LoginButton';
 import {
-  ScrollView,
-  Text,
-  View,
-  Image,
-  StatusBar,
-  FlatList,
-  Dimensions,
-  StyleSheet,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-} from 'react-native'
-import React, { useRef, useState, useEffect } from 'react'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
-import LoginButton from '../../components/LoginButton'
-import { styles, SCREEN_WIDTH, CARD_WIDTH, CARD_GAP, CARD_SIDE_PADDING, GREEN, BLUE, BG, WHITE, SUBTLE, TEXT_DARK, TEXT_MID,PLACEHOLDER_HERO } from '../../../styles/InicioScreen.styles'
+  styles,
+  SCREEN_WIDTH,
+  CARD_SIDE_PADDING,
+  GREEN,
+  BLUE,
+  BG,
+  WHITE,
+  PLACEHOLDER_HERO,
+} from '../../../styles/InicioScreen.styles';
 
-
+type InvitadoTabParamList = {
+  Inicio: undefined;
+  Vehiculos: undefined;
+  Reservas: { modelo: string };
+};
 
 const CAR_MODELS = [
   {
@@ -151,7 +155,29 @@ const CAR_MODELS = [
     badgeGreen: true,
     image: 'https://placehold.co/400x220/101a0f/2fb676?text=Mini',
   },
-]
+];
+
+const FEATURED_CAR_MODELS = CAR_MODELS.filter((item) => ['6', '7', '8'].includes(item.id)).map(
+  (item) => ({
+    ...item,
+    type: 'Auto',
+    range: item.id === '7' ? '300 km' : item.id === '6' ? '205 km' : '100 km',
+    description:
+      item.id === '7'
+        ? 'Volante envolvente y mandos al alcance para una conducción cómoda en cada trayecto.'
+        : item.id === '6'
+          ? 'Pantalla de última generación con información, navegación y entretenimiento en alta definición.'
+          : 'Botones y materiales cuidados al detalle para que el confort te acompañe dentro del vehículo.',
+    image:
+      item.id === '7'
+        ? require('../../../../assets/Equte/Equte pantalla.png')
+        : item.id === '6'
+          ? require('../../../../assets/Nexus/Pantalla nexus plus.png')
+          : require('../../../../assets/E4/E4 Montanero botones.png'),
+    displayName:
+      item.id === '8' ? 'E4 MONTA\u00d1ERO' : item.id === '7' ? 'KAIYI EQUTE' : 'NEXUS PLUS',
+  })
+);
 
 // sombras reutilizadas
 const shadowSm = {
@@ -159,76 +185,38 @@ const shadowSm = {
   shadowOpacity: 0.06,
   shadowRadius: 8,
   elevation: 2,
-}
+};
 const shadowMd = {
   shadowColor: '#0d1b3e',
   shadowOpacity: 0.08,
   shadowRadius: 12,
   elevation: 3,
-}
+};
 const shadowDark = {
   shadowColor: '#000',
   shadowOpacity: 0.18,
   shadowRadius: 16,
   elevation: 6,
-}
-const shadowDarkStrong = {
-  shadowColor: '#000',
-  shadowOpacity: 0.15,
-  shadowRadius: 14,
-  elevation: 5,
-}
-
+};
 const InicioScreen = () => {
-  const flatListRef = useRef<FlatList>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const autoScrollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const navigation = useNavigation<BottomTabNavigationProp<InvitadoTabParamList>>();
 
-  useEffect(() => {
-    autoScrollRef.current = setInterval(() => {
-      setActiveIndex(prev => {
-        const next = (prev + 1) % CAR_MODELS.length
-        flatListRef.current?.scrollToIndex({ index: next, animated: true })
-        return next
-      })
-    }, 3000)
-    return () => {
-      if (autoScrollRef.current) clearInterval(autoScrollRef.current)
-    }
-  }, [])
-
-  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetX = e.nativeEvent.contentOffset.x
-    const index = Math.round(offsetX / (CARD_WIDTH + CARD_GAP))
-    setActiveIndex(index)
-    if (autoScrollRef.current) clearInterval(autoScrollRef.current)
-    autoScrollRef.current = setInterval(() => {
-      setActiveIndex(prev => {
-        const next = (prev + 1) % CAR_MODELS.length
-        flatListRef.current?.scrollToIndex({ index: next, animated: true })
-        return next
-      })
-    }, 3000)
-  }
-
-  const renderCarCard = ({ item }: { item: typeof CAR_MODELS[0] }) => (
-    <View style={[styles.card, { width: CARD_WIDTH }, shadowMd]}>
-      <Image source={{ uri: item.image }} style={styles.cardImage} resizeMode="cover" />
-      <View
-        style={[
-          styles.badge,
-          {
-            backgroundColor: item.badgeGreen ? `${GREEN}26` : BLUE,
-            borderColor: item.badgeGreen ? `${GREEN}66` : `${BLUE}66`,
-          },
-        ]}
-      >
-        <Text style={[styles.badgeText, { color: item.badgeGreen ? GREEN : WHITE }]}>
-          {item.badge}
-        </Text>
+  const renderCarCard = (item: (typeof FEATURED_CAR_MODELS)[number]) => (
+    <View
+      key={item.id}
+      style={[styles.card, { width: SCREEN_WIDTH - CARD_SIDE_PADDING * 2 }, shadowMd]}>
+      <View style={styles.cardImageWrap}>
+        <Image
+          source={typeof item.image === 'number' ? item.image : { uri: item.image }}
+          style={styles.cardImage}
+          resizeMode="contain"
+        />
+      </View>
+      <View style={styles.cardDivider}>
+        <View style={styles.cardDividerAccent} />
       </View>
       <View style={styles.cardContent}>
-        <Text style={styles.cardName}>{item.name}</Text>
+        <Text style={styles.cardName}>{item.displayName}</Text>
         <Text style={styles.cardType}>{item.type}</Text>
 
         <View style={styles.infoRow}>
@@ -236,26 +224,21 @@ const InicioScreen = () => {
             <MaterialCommunityIcons name="lightning-bolt" size={13} color={GREEN} />
             <Text style={styles.infoText}>{item.range}</Text>
           </View>
-          <View style={styles.divider} />
-          <View style={styles.infoItem}>
-            <MaterialCommunityIcons name="ev-plug-type2" size={13} color={BLUE} />
-            <Text style={styles.infoText}>{item.charge}</Text>
-          </View>
+          <Text style={styles.infoText}>{'Autonomía'}</Text>
         </View>
+        <Text style={styles.cardDescription}>{item.description}</Text>
 
-        <View style={styles.priceRow}>
-          <Text style={styles.priceText}>
-            {item.price}
-            <Text style={styles.priceUsd}>{' USD'}</Text>
-          </Text>
-          <BotonAnimado style={styles.verButton}>
+        <View style={styles.cardFooter}>
+          <BotonAnimado
+            style={styles.verButton}
+            onPress={() => navigation.navigate('Reservas', { modelo: item.displayName })}>
             <Text style={styles.verButtonText}>{'Ver'}</Text>
             <MaterialCommunityIcons name="arrow-right" size={12} color={WHITE} />
           </BotonAnimado>
         </View>
       </View>
     </View>
-  )
+  );
 
   return (
     // ✅ root es un View normal (no SafeAreaView) para poder poner el header fijo
@@ -271,19 +254,18 @@ const InicioScreen = () => {
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 120 }}
-      >
+        contentContainerStyle={{ paddingBottom: 120 }}>
         {/* ── HERO BANNER ── */}
         <View style={[styles.hero, shadowDark]}>
           <Image source={{ uri: PLACEHOLDER_HERO }} style={styles.heroImage} resizeMode="cover" />
           <View style={styles.heroOverlay}>
             <View
-              style={[styles.offerBadge, { backgroundColor: `${GREEN}33`, borderColor: `${GREEN}66` }]}
-            >
+              style={[
+                styles.offerBadge,
+                { backgroundColor: `${GREEN}33`, borderColor: `${GREEN}66` },
+              ]}>
               <MaterialCommunityIcons name="fire" size={12} color={GREEN} />
-              <Text style={styles.offerBadgeText}>
-                {' Oferta del mes'}
-              </Text>
+              <Text style={styles.offerBadgeText}>{' Oferta del mes'}</Text>
             </View>
             <View style={styles.heroBottom}>
               <Text style={styles.heroTitle}>
@@ -315,7 +297,7 @@ const InicioScreen = () => {
           ))}
         </View>
 
-        {/* ── MODELOS EN CARRUSEL ── */}
+        {/* ── MODELOS DESTACADOS ── */}
         <View style={styles.modelsSection}>
           <View style={[styles.modelsHeader, { paddingHorizontal: CARD_SIDE_PADDING }]}>
             <Text style={styles.sectionTitle}>{'Modelos Destacados'}</Text>
@@ -325,47 +307,8 @@ const InicioScreen = () => {
             </BotonAnimado>
           </View>
 
-          <FlatList
-            ref={flatListRef}
-            data={CAR_MODELS}
-            keyExtractor={item => item.id}
-            renderItem={renderCarCard}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={CARD_WIDTH + CARD_GAP}
-            snapToAlignment="start"
-            decelerationRate="fast"
-            contentContainerStyle={{
-              paddingLeft: CARD_SIDE_PADDING,
-              paddingRight: CARD_SIDE_PADDING - CARD_GAP,
-              gap: CARD_GAP,
-            }}
-            onMomentumScrollEnd={onScrollEnd}
-            getItemLayout={(_, index) => ({
-              length: CARD_WIDTH + CARD_GAP,
-              offset: (CARD_WIDTH + CARD_GAP) * index,
-              index,
-            })}
-          />
-
-          {/* Dots */}
-          <View style={styles.dotsRow}>
-            {CAR_MODELS.map((_, i) => (
-              <BotonAnimado
-                key={i}
-                onPress={() => {
-                  flatListRef.current?.scrollToIndex({ index: i, animated: true })
-                  setActiveIndex(i)
-                }}
-              >
-                <View
-                  style={[
-                    styles.dot,
-                    i === activeIndex ? styles.dotActive : styles.dotInactive,
-                  ]}
-                />
-              </BotonAnimado>
-            ))}
+          <View style={{ gap: 16, paddingHorizontal: CARD_SIDE_PADDING }}>
+            {FEATURED_CAR_MODELS.map(renderCarCard)}
           </View>
         </View>
 
@@ -379,9 +322,7 @@ const InicioScreen = () => {
               <View style={styles.planIconBlue}>
                 <MaterialCommunityIcons name="bank-outline" size={22} color={WHITE} />
               </View>
-              <Text style={styles.planLabel}>
-                {'Crédito Automotriz'}
-              </Text>
+              <Text style={styles.planLabel}>{'Crédito Automotriz'}</Text>
               <Text style={styles.planPrice}>
                 {'Desde\n'}
                 <Text style={{ color: BLUE }}>{'$499'}</Text>
@@ -407,9 +348,7 @@ const InicioScreen = () => {
               <View style={styles.planIconGreen}>
                 <MaterialCommunityIcons name="car-key" size={22} color={WHITE} />
               </View>
-              <Text style={styles.planLabel}>
-                {'Arrendamiento'}
-              </Text>
+              <Text style={styles.planLabel}>{'Arrendamiento'}</Text>
               <Text style={styles.planPrice}>
                 {'Desde\n'}
                 <Text style={{ color: '#000000' }}>{'$399'}</Text>
@@ -417,17 +356,25 @@ const InicioScreen = () => {
               </Text>
               <View style={styles.planFeatures}>
                 <View style={styles.featureRow}>
-                  <MaterialCommunityIcons name="check" size={12} color={WHITE} style={styles.leasingFeatureIcon} />
+                  <MaterialCommunityIcons
+                    name="check"
+                    size={12}
+                    color={WHITE}
+                    style={styles.leasingFeatureIcon}
+                  />
                   <Text style={styles.featureText}>{'Actualiza cada 3 años'}</Text>
                 </View>
                 <View style={styles.featureRow}>
-                  <MaterialCommunityIcons name="check" size={12} color={WHITE} style={styles.leasingFeatureIcon} />
+                  <MaterialCommunityIcons
+                    name="check"
+                    size={12}
+                    color={WHITE}
+                    style={styles.leasingFeatureIcon}
+                  />
                   <Text style={styles.featureText}>{'Mantenimiento incluido'}</Text>
                 </View>
               </View>
-              <BotonAnimado
-                style={styles.leasingButton}
-              >
+              <BotonAnimado style={styles.leasingButton}>
                 <Text style={styles.leasingButtonText}>{'Más Información'}</Text>
               </BotonAnimado>
             </View>
@@ -435,29 +382,9 @@ const InicioScreen = () => {
         </View>
 
         {/* ── BANNER: TEST DRIVE ── */}
-        <View style={[styles.testDriveBanner, shadowDarkStrong]}>
-          <View style={styles.testDriveLeft}>
-            <Text style={styles.testDriveEyebrow}>
-              {'Experiencia real'}
-            </Text>
-            <Text style={styles.testDriveTitle}>{'Agenda tu\nTest Drive'}</Text>
-            <Text style={styles.testDriveSubtitle}>{'Gratis · Sin compromiso'}</Text>
-            <BotonAnimado style={styles.testDriveButton}>
-              <MaterialCommunityIcons name="calendar-check-outline" size={13} color={WHITE} />
-              <Text style={styles.testDriveButtonText}>{' Reservar'}</Text>
-            </BotonAnimado>
-          </View>
-          <View
-            style={[styles.testDriveIconWrap, { backgroundColor: `${GREEN}20`, borderColor: `${GREEN}44` }]}
-          >
-            <MaterialCommunityIcons name="car-electric" size={44} color={GREEN} />
-          </View>
-        </View>
       </ScrollView>
     </View>
-  )
-}
+  );
+};
 
-
-
-export default InicioScreen
+export default InicioScreen;
