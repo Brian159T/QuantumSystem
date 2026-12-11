@@ -10,18 +10,17 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
-import LogoutButton from '../../components/LogoutButton';
-
 import useTalleresViewModel from '../../../ViewModel/Usetalleresviewmodel';
 import useRutaViewModel from '../../../ViewModel/UseRutaViewModel';
 
 import { Taller } from '../../../Model/TalleresService';
+import { obtenerTiendasMapa, TiendaMapa } from '../../../Model/ProductosService';
 
 import {
   styles,
@@ -35,7 +34,14 @@ import {
   TEXT_MID,
 } from '../../../styles/TalleresScreen_usuario_vehiculo.styles';
 
-const TalleresScreen_usuario_vehiculo = () => {
+const TalleresScreen_usuario_vehiculo = ({
+  route,
+}: {
+  route?: { params?: { tallerId?: number } };
+}) => {
+  const mapaRef = useRef<MapView>(null);
+  const [tiendas, setTiendas] = useState<TiendaMapa[]>([]);
+  const [tiendaSeleccionada, setTiendaSeleccionada] = useState<TiendaMapa | null>(null);
   // ===================================================
   // VIEWMODEL
   // ===================================================
@@ -69,14 +75,56 @@ const TalleresScreen_usuario_vehiculo = () => {
     calcularDistancia,
   } = useTalleresViewModel();
 
-  const destinoRuta = tallerRuta
+  useEffect(() => {
+    obtenerTiendasMapa()
+      .then(setTiendas)
+      .catch(() => setTiendas([]));
+  }, []);
+
+  useEffect(() => {
+    const id = route?.params?.tallerId;
+    if (!id || !talleres.length) return;
+    const taller = talleres.find((item) => item.id_servicio === Number(id));
+    if (taller) {
+      seleccionarTaller(taller);
+      mapaRef.current?.animateToRegion(
+        {
+          latitude: Number(taller.latitud),
+          longitude: Number(taller.longitud),
+          latitudeDelta: 0.02,
+          longitudeDelta: 0.02,
+        },
+        500
+      );
+    }
+  }, [route?.params?.tallerId, talleres]);
+
+  const destinoRuta = tiendaSeleccionada
     ? {
-        latitude: Number(tallerRuta.latitud),
-        longitude: Number(tallerRuta.longitud),
+        latitude: Number(tiendaSeleccionada.Latitud),
+        longitude: Number(tiendaSeleccionada.Longitud),
       }
-    : null;
+    : tallerRuta
+      ? {
+          latitude: Number(tallerRuta.latitud),
+          longitude: Number(tallerRuta.longitud),
+        }
+      : null;
 
   const { ruta, errorRuta } = useRutaViewModel(ubicacionUsuario, destinoRuta);
+
+  const seleccionarTienda = (tienda: TiendaMapa) => {
+    setTiendaSeleccionada(tienda);
+    mapaRef.current?.animateToRegion(
+      {
+        latitude: Number(tienda.Latitud),
+        longitude: Number(tienda.Longitud),
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
+  };
 
   // ===================================================
   // RENDER TALLER
@@ -242,7 +290,10 @@ const TalleresScreen_usuario_vehiculo = () => {
           <BotonAnimado
             style={styles.appointmentBtn}
             activeOpacity={0.85}
-            onPress={() => seleccionarTaller(item)}>
+            onPress={() => {
+              setTiendaSeleccionada(null);
+              seleccionarTaller(item);
+            }}>
             <MaterialCommunityIcons name="map-marker-path" size={13} color={WHITE} />
 
             <Text style={styles.appointmentBtnText}>{'Ver ruta'}</Text>
@@ -268,8 +319,6 @@ const TalleresScreen_usuario_vehiculo = () => {
 
           <Text style={styles.headerTitle}>{'Talleres Autorizados'}</Text>
         </View>
-
-        <LogoutButton />
       </View>
 
       <ScrollView
@@ -338,6 +387,7 @@ const TalleresScreen_usuario_vehiculo = () => {
             </View>
           ) : ubicacionUsuario ? (
             <MapView
+              ref={mapaRef}
               style={styles.map}
 
               initialRegion={{
@@ -367,7 +417,8 @@ const TalleresScreen_usuario_vehiculo = () => {
                   return null;
                 }
 
-                const seleccionado = tallerRuta?.id_servicio === taller.id_servicio;
+                const seleccionado =
+                  !tiendaSeleccionada && tallerRuta?.id_servicio === taller.id_servicio;
 
                 return (
                   <Marker
@@ -382,7 +433,10 @@ const TalleresScreen_usuario_vehiculo = () => {
 
                     description={taller.direccion}
 
-                    onPress={() => seleccionarTaller(taller)}>
+                    onPress={() => {
+                      setTiendaSeleccionada(null);
+                      seleccionarTaller(taller);
+                    }}>
                     <View
                       style={[
                         styles.marker,
@@ -394,6 +448,37 @@ const TalleresScreen_usuario_vehiculo = () => {
                       <MaterialCommunityIcons
                         name="wrench"
                         size={seleccionado ? 28 : 24}
+                        color={WHITE}
+                      />
+                    </View>
+                  </Marker>
+                );
+              })}
+
+              {tiendas.map((tienda) => {
+                const latitude = Number(tienda.Latitud);
+                const longitude = Number(tienda.Longitud);
+                if (isNaN(latitude) || isNaN(longitude)) return null;
+                const seleccionada =
+                  tiendaSeleccionada?.Nombre_Tienda === tienda.Nombre_Tienda &&
+                  tiendaSeleccionada.Latitud === tienda.Latitud &&
+                  tiendaSeleccionada.Longitud === tienda.Longitud;
+                return (
+                  <Marker
+                    key={`tienda-${tienda.Nombre_Tienda}-${latitude}-${longitude}`}
+                    coordinate={{ latitude, longitude }}
+                    title={tienda.Nombre_Tienda}
+                    description={`${tienda.productosDisponibles} productos disponibles`}
+                    onPress={() => seleccionarTienda(tienda)}>
+                    <View
+                      style={[
+                        styles.marker,
+                        { backgroundColor: '#f59e0b' },
+                        seleccionada && { transform: [{ scale: 1.25 }] },
+                      ]}>
+                      <MaterialCommunityIcons
+                        name="store"
+                        size={seleccionada ? 28 : 24}
                         color={WHITE}
                       />
                     </View>
@@ -416,6 +501,35 @@ const TalleresScreen_usuario_vehiculo = () => {
         </View>
 
         {/* ESTADÍSTICAS (derivadas de datos reales) */}
+
+        {(tallerRuta || tiendaSeleccionada) && (
+          <View
+            style={{
+              marginTop: 12,
+              padding: 14,
+              borderRadius: 14,
+              backgroundColor: `${GREEN}12`,
+              borderWidth: 1,
+              borderColor: `${GREEN}30`,
+            }}>
+            <Text style={{ color: WHITE, fontWeight: '700' }}>
+              {tiendaSeleccionada
+                ? tiendaSeleccionada.Nombre_Tienda
+                : `Taller #${tallerRuta?.id_servicio}`}
+            </Text>
+            {ruta && !errorRuta ? (
+              <Text
+                style={{
+                  color: TEXT_MID,
+                  marginTop: 6,
+                }}>{`${ruta.distanciaKm.toFixed(2)} km · ${Math.round(ruta.duracionMin ?? 0)} min en auto`}</Text>
+            ) : (
+              <Text style={{ color: TEXT_MID, marginTop: 6 }}>
+                {errorRuta || 'Calculando ruta por calles...'}
+              </Text>
+            )}
+          </View>
+        )}
 
         <View style={styles.statsRow}>
           <View style={styles.statCard}>

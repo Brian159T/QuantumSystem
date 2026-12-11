@@ -2,6 +2,20 @@
 
 Contexto permanente del proyecto. **Leelo antes de modificar codigo.** Repo git **unico en la raiz** (monorepo, rama `main`, publicado en GitHub).
 
+## Regla obligatoria: revisar la informacion de `docs/`
+
+Antes de modificar codigo, configuracion o base de datos, **revisa la informacion vigente de la
+carpeta `docs/`**. Como minimo, consulta `docs/Arquitectura.md`, `docs/Api.md`,
+`docs/base-datos.md`, `docs/Funcionalidades.md` y el documento especifico del modulo que se vaya a
+modificar. Si existe una diferencia entre la documentacion y el codigo, verifica primero la
+implementacion actual y documenta la discrepancia.
+
+El estado vigente de Mobile y sus incidencias conocidas tambien debe mantenerse documentado:
+
+- Los graficos de Grafana todavia no cargan correctamente en Mobile.
+- La descarga del codigo QR todavia no funciona de forma confirmada en Expo Go.
+- El inicio de sesion con Google todavia no funciona en Mobile.
+
 ---
 
 ## ⚠️ LEE PRIMERO: Documentacion detallada en `docs/`

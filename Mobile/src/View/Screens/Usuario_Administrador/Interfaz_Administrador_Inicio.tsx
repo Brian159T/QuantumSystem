@@ -1,62 +1,66 @@
-import BotonAnimado from '../../components/BotonAnimado'
-import EncabezadoPrivado from '../../components/EncabezadoPrivado'
+import BotonAnimado from '../../components/BotonAnimado';
+import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import { ScrollView, Text, View, Image, StatusBar, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
-  ScrollView,
-  Text,
-  View,
-  Image,
-  StatusBar,
-  StyleSheet,
-} from 'react-native'
-import React from 'react'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
-import LogoutButton from '../../components/LogoutButton'
-import { styles, GREEN, BLUE, ORANGE, PURPLE, RED, BG, WHITE, OFF_WHITE, SUBTLE, TEXT_DARK, TEXT_MID } from '../../../styles/Interfaz_Administrador_Inicio.styles'
-import Saludo from '../../components/Saludo'
-
-
+  styles,
+  GREEN,
+  BLUE,
+  ORANGE,
+  PURPLE,
+  RED,
+  BG,
+  WHITE,
+  OFF_WHITE,
+  SUBTLE,
+  TEXT_DARK,
+  TEXT_MID,
+} from '../../../styles/Interfaz_Administrador_Inicio.styles';
+import Saludo from '../../components/Saludo';
+import http from '../../../Config/http';
 
 // ── RESUMEN GENERAL (mock) ──
-const OVERVIEW = {
+const INITIAL_OVERVIEW = {
   vehicleModels: 12,
   vehiclePhotos: 84,
   activePromotions: 5,
   workshops: 9,
   chargingStations: 14,
   pendingReview: 3,
-}
+};
 
 // ── SECCIONES DE GESTIÓN ──
 const MANAGEMENT_SECTIONS = [
   {
     id: 'photos',
     title: 'Fotos de Vehículos',
-    subtitle: `${OVERVIEW.vehicleModels} modelos · ${OVERVIEW.vehiclePhotos} fotos`,
+    subtitle: `${INITIAL_OVERVIEW.vehicleModels} modelos · ${INITIAL_OVERVIEW.vehiclePhotos} fotos`,
     icon: 'image-multiple-outline',
     color: BLUE,
   },
   {
     id: 'promotions',
     title: 'Promociones',
-    subtitle: `${OVERVIEW.activePromotions} activas ahora`,
+    subtitle: `${INITIAL_OVERVIEW.activePromotions} activas ahora`,
     icon: 'tag-outline',
     color: ORANGE,
   },
   {
     id: 'workshops',
     title: 'Talleres Autorizados',
-    subtitle: `${OVERVIEW.workshops} ubicaciones registradas`,
+    subtitle: `${INITIAL_OVERVIEW.workshops} ubicaciones registradas`,
     icon: 'wrench-outline',
     color: PURPLE,
   },
   {
     id: 'stations',
     title: 'Estaciones de Carga',
-    subtitle: `${OVERVIEW.chargingStations} ubicaciones registradas`,
+    subtitle: `${INITIAL_OVERVIEW.chargingStations} ubicaciones registradas`,
     icon: 'ev-station',
     color: GREEN,
   },
-]
+];
 
 // ── ACTIVIDAD RECIENTE (mock) ──
 const RECENT_ACTIVITY = [
@@ -92,36 +96,55 @@ const RECENT_ACTIVITY = [
     icon: 'alert-circle-outline',
     color: RED,
   },
-]
+];
 
 const Interfaz_Administrador_Inicio = () => {
+  const [overview, setOverview] = useState(INITIAL_OVERVIEW);
+  useEffect(() => {
+    Promise.all([
+      http.get('/vehiculos'),
+      http.get('/estaciones-carga'),
+      http.get('/servicios-tecnicos'),
+    ])
+      .then(([vehiculos, estaciones, talleres]) =>
+        setOverview((actual) => ({
+          ...actual,
+          vehicleModels: vehiculos.data.body.length,
+          chargingStations: estaciones.data.body.length,
+          workshops: talleres.data.body.length,
+          vehiclePhotos: vehiculos.data.body.length,
+        }))
+      )
+      .catch(() => undefined);
+  }, []);
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
 
-      
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Saludo />
         </View>
-        <LogoutButton />
       </View>
 
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <EncabezadoPrivado titulo="Una visión. Todo Quantum." descripcion="Consulta los indicadores y accede a la gestión de la plataforma." administrador />
+        contentContainerStyle={styles.scrollContent}>
+        <EncabezadoPrivado
+          titulo="Una visión. Todo Quantum."
+          descripcion="Consulta los indicadores y accede a la gestión de la plataforma."
+          administrador
+        />
         {/* ── ALERTA DE PENDIENTES ── */}
-        {OVERVIEW.pendingReview > 0 && (
+        {overview.pendingReview > 0 && (
           <View style={styles.alertBanner}>
             <View style={styles.alertIconBox}>
               <MaterialCommunityIcons name="alert-circle-outline" size={20} color={ORANGE} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.alertTitle}>
-                {`${OVERVIEW.pendingReview} elementos pendientes de revisión`}
+                {`${overview.pendingReview} elementos pendientes de revisión`}
               </Text>
               <Text style={styles.alertSub}>{'Talleres y estaciones enviados por usuarios'}</Text>
             </View>
@@ -135,21 +158,21 @@ const Interfaz_Administrador_Inicio = () => {
             <View style={[styles.statIconBox, { backgroundColor: `${BLUE}18` }]}>
               <MaterialCommunityIcons name="car-multiple" size={18} color={BLUE} />
             </View>
-            <Text style={styles.statValue}>{OVERVIEW.vehicleModels}</Text>
+            <Text style={styles.statValue}>{overview.vehicleModels}</Text>
             <Text style={styles.statLabel}>{'Modelos'}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: `${GREEN}18` }]}>
               <MaterialCommunityIcons name="ev-station" size={18} color={GREEN} />
             </View>
-            <Text style={styles.statValue}>{OVERVIEW.chargingStations}</Text>
+            <Text style={styles.statValue}>{overview.chargingStations}</Text>
             <Text style={styles.statLabel}>{'Estaciones'}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: `${PURPLE}18` }]}>
               <MaterialCommunityIcons name="wrench-outline" size={18} color={PURPLE} />
             </View>
-            <Text style={styles.statValue}>{OVERVIEW.workshops}</Text>
+            <Text style={styles.statValue}>{overview.workshops}</Text>
             <Text style={styles.statLabel}>{'Talleres'}</Text>
           </View>
         </View>
@@ -159,7 +182,7 @@ const Interfaz_Administrador_Inicio = () => {
           <Text style={styles.sectionTitle}>{'Gestión de contenido'}</Text>
 
           <View style={styles.managementGrid}>
-            {MANAGEMENT_SECTIONS.map(s => (
+            {MANAGEMENT_SECTIONS.map((s) => (
               <BotonAnimado key={s.id} style={styles.managementCard} activeOpacity={0.85}>
                 <View style={[styles.managementIconBox, { backgroundColor: `${s.color}18` }]}>
                   <MaterialCommunityIcons name={s.icon as any} size={24} color={s.color} />
@@ -185,19 +208,29 @@ const Interfaz_Administrador_Inicio = () => {
               <MaterialCommunityIcons name="image-plus" size={16} color={WHITE} />
               <Text style={styles.quickActionBtnText}>{'Subir foto'}</Text>
             </BotonAnimado>
-            <BotonAnimado style={[styles.quickActionBtn, styles.quickActionBtnOutline]} activeOpacity={0.85}>
+            <BotonAnimado
+              style={[styles.quickActionBtn, styles.quickActionBtnOutline]}
+              activeOpacity={0.85}>
               <MaterialCommunityIcons name="tag-plus-outline" size={16} color={TEXT_DARK} />
               <Text style={[styles.quickActionBtnText, { color: TEXT_DARK }]}>{'Nueva promo'}</Text>
             </BotonAnimado>
           </View>
           <View style={[styles.quickActionsRow, { marginTop: 10 }]}>
-            <BotonAnimado style={[styles.quickActionBtn, styles.quickActionBtnOutline]} activeOpacity={0.85}>
+            <BotonAnimado
+              style={[styles.quickActionBtn, styles.quickActionBtnOutline]}
+              activeOpacity={0.85}>
               <MaterialCommunityIcons name="map-marker-plus-outline" size={16} color={TEXT_DARK} />
-              <Text style={[styles.quickActionBtnText, { color: TEXT_DARK }]}>{'Agregar taller'}</Text>
+              <Text style={[styles.quickActionBtnText, { color: TEXT_DARK }]}>
+                {'Agregar taller'}
+              </Text>
             </BotonAnimado>
-            <BotonAnimado style={[styles.quickActionBtn, styles.quickActionBtnOutline]} activeOpacity={0.85}>
+            <BotonAnimado
+              style={[styles.quickActionBtn, styles.quickActionBtnOutline]}
+              activeOpacity={0.85}>
               <MaterialCommunityIcons name="map-marker-plus-outline" size={16} color={TEXT_DARK} />
-              <Text style={[styles.quickActionBtnText, { color: TEXT_DARK }]}>{'Agregar estación'}</Text>
+              <Text style={[styles.quickActionBtnText, { color: TEXT_DARK }]}>
+                {'Agregar estación'}
+              </Text>
             </BotonAnimado>
           </View>
         </View>
@@ -213,14 +246,16 @@ const Interfaz_Administrador_Inicio = () => {
           </View>
 
           <View style={{ marginTop: 12, gap: 10 }}>
-            {RECENT_ACTIVITY.map(a => (
+            {RECENT_ACTIVITY.map((a) => (
               <View key={a.id} style={styles.activityRow}>
                 <View style={[styles.activityIconBox, { backgroundColor: `${a.color}18` }]}>
                   <MaterialCommunityIcons name={a.icon as any} size={18} color={a.color} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.activityAction}>{a.action}</Text>
-                  <Text style={styles.activityDetail} numberOfLines={1}>{a.detail}</Text>
+                  <Text style={styles.activityDetail} numberOfLines={1}>
+                    {a.detail}
+                  </Text>
                 </View>
                 <Text style={styles.activityTime}>{a.time}</Text>
               </View>
@@ -229,8 +264,7 @@ const Interfaz_Administrador_Inicio = () => {
         </View>
       </ScrollView>
     </View>
-  )
-}
+  );
+};
 
-export default Interfaz_Administrador_Inicio
-
+export default Interfaz_Administrador_Inicio;

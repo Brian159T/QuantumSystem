@@ -315,7 +315,27 @@ Ajustes de estilo de la pagina de invitado (sin cambiar logica): el fondo de pag
 | C7 | Rol Comerciante y productos | **Hecho en web**: rol, permisos, CRUD web, propiedad, RAG y mapa de tiendas implementados; Mobile mantiene su alcance actual |
 | C6 | Grafana y predicción de reservas | Parcial. Grafana OSS y paneles web están integrados; el administrador puede descargar reportes PDFMake con tablas de PostgreSQL e interpretación. Siguen pendientes salud del backend, eventos de estaciones/talleres y regresión lineal. Ver [Plan de Grafana](Plan-Grafana.md) |
 
-### 6.4 Hecho (referencia)
+### 6.4 Estado vigente de Mobile — diciembre de 2026
+
+- Inicio Usuario carga estaciones y talleres reales, los ordena por distancia y navega con
+  selección automática hacia sus mapas y rutas OSRM.
+- Talleres incorpora tiendas reales mediante `GET /api/productos/tiendas/mapa`, con marcadores
+  diferenciados y rutas hacia tiendas o talleres.
+- Se eliminó `Planifica tu próximo viaje` de Inicio Usuario.
+- Repuestos y Asistencia Vial usan catálogos reales; sus gestiones usan selectores modales y CRUD
+  protegido por propiedad en Backend.
+- Se corrigió la normalización del rol Auxiliar Vial para evitar un navegador sin pantallas.
+- El cierre de sesión está disponible globalmente en todas las pestañas autenticadas.
+- **Grafana Mobile todavía no carga correctamente** desde el dispositivo; falta validar URL LAN,
+  firewall, escucha del puerto 3000 y sesión autorizada.
+- **La descarga del QR todavía no funciona de forma confirmada en Expo Go**, aunque la captura y
+  guardado usan `react-native-view-shot` y `expo-media-library`.
+- **Google Sign-In todavía no funciona en Mobile**; el login tradicional permanece separado.
+
+La compilación TypeScript de Mobile y Backend y la exportación web de Expo pasan correctamente.
+No se modificó el Frontend Web ni se agregaron dependencias nuevas en esta iteración.
+
+### 6.5 Hecho (referencia)
 
 - Backend CRUD completo + JWT/bcrypt, migracion a PostgreSQL + pgvector con embeddings Gemini.
 - Backend: `POST /api/auth/registro` (oct 2026) — crea el usuario con rol Cliente (busca el rol por nombre) y devuelve `{token, usuario}`.

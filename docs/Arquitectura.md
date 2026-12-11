@@ -612,6 +612,32 @@ LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService -> POST /api/
 
 El fondo principal de las interfaces web de Cliente y Administrador es blanco. Los estilos de las cards y la franja verde decorativa se mantienen separados del fondo para conservar contraste y permitir futuras imágenes.
 
+## Actualización vigente — Mobile, diciembre de 2026
+
+Los cambios recientes se limitaron a `Mobile/`; no se modificó `Frontend/` ni fue necesario
+modificar Backend o PostgreSQL.
+
+`InicioScreen_usuario_vehiculo.tsx` consulta estaciones y talleres reales mediante
+`EstacionesService` y `TalleresService`, solicita ubicación con `expo-location`, ordena por
+distancia y elimina los arreglos mock de ubicaciones. Sus botones `Ver ruta` navegan al tab
+correspondiente pasando `estacionId` o `tallerId`; las pantallas de mapa seleccionan y centran el
+destino y reutilizan `UseRutaViewModel`/`RutasService` con `GET /api/rutas` y OSRM. La sección
+`Planifica tu próximo viaje` fue eliminada.
+
+Talleres también consume `GET /api/productos/tiendas/mapa`; el Backend agrupa tiendas por nombre
+y coordenadas, evitando marcadores duplicados. Los marcadores de tiendas se diferencian de los
+talleres y ambos destinos pueden usar rutas por calles.
+
+Mobile añadió servicios para Repuestos y Asistencia Vial, imágenes locales normalizadas,
+selectores modales para el CRUD de Comerciante y Auxiliar Vial, CRUD real de usuarios, proyección
+de reservas y un cierre de sesión global. La normalización de roles acepta variantes singulares,
+plurales, guiones y acentos de Auxiliar Vial, corrigiendo el navegador sin pantallas.
+
+**Incidencias vigentes:** los gráficos de Grafana todavía no cargan correctamente en Mobile; la
+descarga PNG del QR todavía no funciona de forma confirmada en Expo Go; y el inicio de sesión con
+Google todavía no funciona en Mobile. Estas integraciones existen en el código, pero requieren
+validación de red/permisos/configuración en un dispositivo real.
+
 ## Funciones agregadas: QR y proyeccion
 
 ### Reserva web con QR

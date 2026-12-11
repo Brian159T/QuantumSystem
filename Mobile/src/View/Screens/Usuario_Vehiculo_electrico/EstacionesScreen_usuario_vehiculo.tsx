@@ -10,15 +10,13 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import * as Location from 'expo-location';
-
-import LogoutButton from '../../components/LogoutButton';
 
 import EstacionesService, { EstacionCarga } from '../../../Model/EstacionesService';
 
@@ -49,7 +47,12 @@ type Coordenada = {
 // COMPONENTE
 // =====================================================
 
-const EstacionesScreen_usuario_vehiculo = () => {
+const EstacionesScreen_usuario_vehiculo = ({
+  route,
+}: {
+  route?: { params?: { estacionId?: number } };
+}) => {
+  const mapaRef = useRef<MapView>(null);
   // ===================================================
   // ESTACIONES
   // ===================================================
@@ -108,6 +111,13 @@ const EstacionesScreen_usuario_vehiculo = () => {
 
     cargarEstaciones();
   }, []);
+
+  useEffect(() => {
+    const id = route?.params?.estacionId;
+    if (!id || !estaciones.length) return;
+    const seleccionada = estaciones.find((estacion) => estacion.id_estacion === Number(id));
+    if (seleccionada) seleccionarEstacion(seleccionada);
+  }, [route?.params?.estacionId, estaciones]);
 
   // ===================================================
   // OBTENER UBICACIÓN DEL USUARIO
@@ -287,6 +297,15 @@ const EstacionesScreen_usuario_vehiculo = () => {
 
   const seleccionarEstacion = (estacion: EstacionCarga) => {
     setEstacionSeleccionada(estacion);
+    mapaRef.current?.animateToRegion(
+      {
+        latitude: Number(estacion.latitud),
+        longitude: Number(estacion.longitud),
+        latitudeDelta: 0.02,
+        longitudeDelta: 0.02,
+      },
+      500
+    );
   };
 
   // ===================================================
@@ -510,8 +529,6 @@ const EstacionesScreen_usuario_vehiculo = () => {
 
           <Text style={styles.headerTitle}>Carga Eléctrica</Text>
         </View>
-
-        <LogoutButton />
       </View>
 
       <ScrollView
@@ -584,6 +601,7 @@ const EstacionesScreen_usuario_vehiculo = () => {
             </View>
           ) : ubicacionUsuario ? (
             <MapView
+              ref={mapaRef}
               style={styles.map}
 
               initialRegion={{

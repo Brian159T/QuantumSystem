@@ -7,6 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Chatbot from '../components/Chatbot';
+import LogoutButton from '../components/LogoutButton';
 
 import InicioScreen from '../Screens/Usuario_posible_comprador/InicioScreen';
 import VehiculosScreen from '../Screens/Usuario_posible_comprador/VehiculosScreen';
@@ -14,10 +15,13 @@ import ReservasScreen from '../Screens/Usuario_posible_comprador/ReservasScreen'
 import EstacionesScreen_usuario_vehiculo from '../Screens/Usuario_Vehiculo_electrico/EstacionesScreen_usuario_vehiculo';
 import InicioScreen_usuario_vehiculo from '../Screens/Usuario_Vehiculo_electrico/InicioScreen_usuario_vehiculo';
 import TalleresScreen_usuario_vehiculo from '../Screens/Usuario_Vehiculo_electrico/TalleresScreen_usuario_vehiculo';
-import EmergenciasScreen_usuario_vehiculo from '../Screens/Usuario_Vehiculo_electrico/EmergenciasScreen_usuario_vehiculo';
+import RepuestosScreen from '../Screens/Usuario_Vehiculo_electrico/RepuestosScreen';
+import AsistenciaVialScreen from '../Screens/Usuario_Vehiculo_electrico/AsistenciaVialScreen';
+import GestionCatalogoScreen from '../Screens/Gestion/GestionCatalogoScreen';
 import Interfaz_Administrador from '../Screens/Usuario_Administrador/Interfaz_Administrador_Inicio';
 import Interfaz_Administrador_Usuarios from '../Screens/Usuario_Administrador/Interfaz_Administrador_usuarios';
 import ReportesAdministradorScreen from '../Screens/Usuario_Administrador/ReportesAdministradorScreen';
+import ProyeccionAdministradorScreen from '../Screens/Usuario_Administrador/ProyeccionAdministradorScreen';
 
 import { AuthProvider, useAuth } from '../../ViewModel/AuthViewModel';
 
@@ -25,10 +29,12 @@ const Tab = createBottomTabNavigator();
 
 function Tabs() {
   const insets = useSafeAreaInsets();
-  const { esInvitado, esCliente, esAdministrador } = useAuth();
+  const { esInvitado, esCliente, esComerciante, esAuxiliarVial, esAdministrador } = useAuth();
+  const tieneCatalogoCliente = esCliente || esComerciante || esAuxiliarVial;
 
   return (
     <View style={{ flex: 1 }}>
+      {!esInvitado && <View style={{ position: 'absolute', top: insets.top + 8, right: 14, zIndex: 50 }}><LogoutButton /></View>}
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
@@ -85,7 +91,7 @@ function Tabs() {
         )}
 
         {/* ── Rol: Cliente ── */}
-        {esCliente && (
+        {tieneCatalogoCliente && (
           <>
             <Tab.Screen
               name="Inicio Usuario"
@@ -116,14 +122,49 @@ function Tabs() {
             />
             {/* NOTA: no especificaste en qué rol va "Emergencias", la dejo aquí por suposición */}
             <Tab.Screen
-              name="Emergencias"
-              component={EmergenciasScreen_usuario_vehiculo}
+              name="Repuestos"
+              component={RepuestosScreen}
               options={{
                 tabBarIcon: ({ color, size }) => (
-                  <MaterialCommunityIcons name="alert-decagram" size={size + 2} color={color} />
+                  <MaterialCommunityIcons
+                    name="package-variant-closed"
+                    size={size + 2}
+                    color={color}
+                  />
                 ),
               }}
             />
+            <Tab.Screen
+              name="Asistencia Vial"
+              component={AsistenciaVialScreen}
+              options={{
+                tabBarIcon: ({ color, size }) => (
+                  <MaterialCommunityIcons name="lifebuoy" size={size + 2} color={color} />
+                ),
+              }}
+            />
+            {esComerciante && (
+              <Tab.Screen
+                name="Gestión Repuestos"
+                component={GestionCatalogoScreen}
+                options={{
+                  tabBarIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="package-variant" size={size + 2} color={color} />
+                  ),
+                }}
+              />
+            )}
+            {esAuxiliarVial && (
+              <Tab.Screen
+                name="Gestión Asistencia"
+                component={() => <GestionCatalogoScreen asistencia />}
+                options={{
+                  tabBarIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="shield-car" size={size + 2} color={color} />
+                  ),
+                }}
+              />
+            )}
           </>
         )}
 
@@ -137,6 +178,19 @@ function Tabs() {
                 tabBarIcon: ({ color, size }) => (
                   <MaterialCommunityIcons
                     name="view-dashboard-outline"
+                    size={size + 2}
+                    color={color}
+                  />
+                ),
+              }}
+            />
+            <Tab.Screen
+              name="Proyección"
+              component={ProyeccionAdministradorScreen}
+              options={{
+                tabBarIcon: ({ color, size }) => (
+                  <MaterialCommunityIcons
+                    name="chart-timeline-variant"
                     size={size + 2}
                     color={color}
                   />

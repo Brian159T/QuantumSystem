@@ -16,6 +16,7 @@ import LoginButton from '../../components/LoginButton';
 import ReservaQr from '../../components/ReservaQr';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as MediaLibrary from 'expo-media-library';
+import * as FileSystem from 'expo-file-system/legacy';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import ColoresService from '../../../Model/ColoresService';
 import ReservasService, { ReservaCreada } from '../../../Model/ReservasService';
@@ -404,12 +405,21 @@ export class ReservasScreen extends Component<ReservasProps, State> {
         Alert.alert('Permiso necesario', 'Permite el acceso a fotos para guardar el código QR.');
         return;
       }
-      const uri = await captureRef(this.qrRef, {
+      const uri = await captureRef(this.qrRef.current, {
         format: 'png',
         quality: 1,
         result: 'tmpfile',
       });
-      await MediaLibrary.createAssetAsync(uri);
+      const archivo = await FileSystem.getInfoAsync(uri);
+      if (!archivo.exists) throw new Error('La captura PNG no se generó.');
+      const asset = await MediaLibrary.createAssetAsync(uri);
+      try {
+        const album = await MediaLibrary.getAlbumAsync('QuantumApp');
+        if (album) await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);
+        else await MediaLibrary.createAlbumAsync('QuantumApp', asset, false);
+      } catch {
+        // El asset ya está guardado en la galería aunque la creación del álbum falle.
+      }
       Alert.alert('Código QR guardado', 'La imagen se guardó correctamente en tus fotos.');
     } catch {
       Alert.alert('No se pudo guardar', 'Intenta descargar el código QR nuevamente.');

@@ -30,6 +30,16 @@ Backend: GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET
 
 El secreto de Google debe permanecer unicamente en Backend/.env. Despues de modificar variables VITE_*, hay que reiniciar Vite.
 
+## Estado de Google en Mobile — diciembre de 2026
+
+Mobile conserva la cadena `LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService` y
+el endpoint `POST /api/auth/google`, pero **el inicio de sesión con Google todavía no funciona en
+Mobile**. El login tradicional no depende de este flujo.
+
+El diagnóstico pendiente debe revisar Client ID, redirect URI de Expo, esquema de la aplicación,
+configuración OAuth de Google Cloud y logs de `GoogleAuthViewModel`, sin exponer credenciales ni
+copiar secretos al frontend.
+
 ## Diagnostico
 
 Los dos metodos de acceso dependen de PostgreSQL. Si aparece 28P01 o password authentication failed, revisar PGHOST, PGPORT, PGDATABASE, PGUSER y PGPASSWORD en Backend/.env, y reiniciar el backend.

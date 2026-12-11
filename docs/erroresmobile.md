@@ -272,6 +272,28 @@ Después:
 
 No es necesario regenerar el APK para cambios JavaScript o TypeScript. Solo sería necesario un nuevo APK si se modifican dependencias nativas o configuración nativa que requiera recompilación.
 
+## Incidencias vigentes — diciembre de 2026
+
+### Grafana Mobile no carga
+
+La integración WebView y los dashboards están implementados, pero el dispositivo todavía puede
+mostrar `ERR_CONNECTION_TIMED_OUT`. Revisar `EXPO_PUBLIC_GRAFANA_URL`, la IP LAN de la PC, el
+puerto 3000, el firewall de red privada y la sesión autorizada de Grafana. No usar localhost desde
+el teléfono ni habilitar acceso público como solución.
+
+### Descarga del QR no confirmada
+
+Mobile genera el QR real y utiliza `react-native-view-shot` más `expo-media-library`, pero **la
+descarga PNG todavía no funciona de forma confirmada en Expo Go**. Falta validar permisos y galería
+en un dispositivo físico; si Expo Go no basta, se deberá probar una Development Build sin cambiar
+el contenido del QR.
+
+### Google Mobile no funciona
+
+El flujo OAuth está conectado a `POST /api/auth/google`, pero **el inicio de sesión con Google aún
+falla en Mobile**. Revisar Client ID, redirect URI, esquema de aplicación y configuración de Google
+Cloud. El login tradicional continúa operativo.
+
 ## 8. Estado de cambios realizados
 
 Cambios de código realizados:

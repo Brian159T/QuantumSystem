@@ -85,6 +85,22 @@ nombre original de cada archivo. Las diferencias conocidas de nomenclatura se re
 alias de comparación; si una imagen falta, la card mantiene el espacio reservado sin mostrar
 una imagen rota.
 
+## Estado Mobile — diciembre de 2026
+
+Mobile consume los mismos endpoints protegidos del modulo:
+
+- `GET /api/productos/mis-productos`
+- `POST /api/productos`
+- `PUT /api/productos/:id`
+- `DELETE /api/productos/:id`
+
+La pantalla movil usa un selector modal de repuestos con las opciones preestablecidas de la web,
+conserva la seleccion al editar y deja que el Backend valide el rol Comerciante y la propiedad
+por `id_usuario`. No se modifico el Backend para esta adaptacion.
+
+El catalogo publico movil carga tiendas y productos reales, resuelve imagenes desde
+`Mobile/assets/Imagenes productos/` con normalizacion de nombres y agrupa las cards por categoria.
+
 ## Tiendas y coordenadas de prueba
 
 Los productos de prueba se distribuyen sin repetir la misma lista en las tres tiendas:

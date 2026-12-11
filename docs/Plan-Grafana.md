@@ -343,6 +343,24 @@ La visualización permitirá comparar lo esperado con lo observado una vez que c
 
 Entregables adicionales: proceso reproducible de entrenamiento y pronóstico, migración de predicciones, reporte de validación y visualización en el panel de reservas y ventas.
 
+## Estado de Grafana en Mobile — diciembre de 2026
+
+Mobile reutiliza los mismos dashboards mediante `react-native-webview`. La URL se centraliza en
+`Mobile/src/Config/grafana.ts` y debe configurarse para un dispositivo físico con:
+
+```env
+EXPO_PUBLIC_GRAFANA_URL=http://IP_DE_LA_PC:3000
+```
+
+No debe usarse `localhost` ni `127.0.0.1` desde el teléfono. Grafana debe escuchar en la interfaz
+de red local, el puerto 3000 debe estar permitido en el firewall privado y el teléfono debe abrir
+la URL desde su navegador. `allow_embedding = true` no elimina la autenticación.
+
+**Estado actual:** los gráficos de Grafana todavía no cargan correctamente en Mobile y se observa
+`ERR_CONNECTION_TIMED_OUT` cuando la URL no es accesible desde el dispositivo. La WebView muestra
+ahora un diagnóstico descriptivo, pero la conectividad y la sesión autorizada requieren validación
+manual. No se habilitó acceso público ni se desactivaron controles de seguridad.
+
 ## 9. Operación y verificación de los paneles
 
 El acceso se destinará al equipo técnico y al personal autorizado según el panel. Definir usuarios, permisos, frecuencia de actualización y retención al implementar el entorno. Las credenciales se mantendrán fuera del repositorio y el acceso a PostgreSQL se limitará a los datos necesarios para visualizar los indicadores.

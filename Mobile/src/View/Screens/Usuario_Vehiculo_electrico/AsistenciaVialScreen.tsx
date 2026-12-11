@@ -1,0 +1,79 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  AsistenciaVial,
+  obtenerAsistenciasDisponibles,
+} from '../../../Model/AsistenciasVialesService';
+import { imagenDeAsistencia } from '../../../Utils/imagenesCatalogo';
+
+export default function AsistenciaVialScreen() {
+  const [servicios, setServicios] = useState<AsistenciaVial[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    obtenerAsistenciasDisponibles()
+      .then(setServicios)
+      .catch(() => setError('No se pudieron cargar los servicios.'))
+      .finally(() => setCargando(false));
+  }, []);
+  const empresas = [...new Set(servicios.map((servicio) => servicio.Nombre_Empresa))];
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
+      <Text style={styles.ceja}>QUANTUM CARE</Text>
+      <Text style={styles.titulo}>Asistencia Vial</Text>
+      <Text style={styles.descripcion}>
+        Servicios disponibles para ayudarte cuando más lo necesites.
+      </Text>
+      {cargando && <ActivityIndicator color="#2fb676" style={styles.carga} />}
+      {!!error && <Text style={styles.error}>{error}</Text>}
+      {!cargando && !servicios.length && !error && (
+        <Text style={styles.vacio}>No hay servicios disponibles.</Text>
+      )}
+      {empresas.map((empresa) => (
+        <View key={empresa}>
+          <Text style={styles.empresa}>
+            <MaterialCommunityIcons name="shield-car" size={20} color="#2fb676" /> {empresa}
+          </Text>
+          {servicios
+            .filter((servicio) => servicio.Nombre_Empresa === empresa)
+            .map((servicio) => (
+              <View style={styles.card} key={servicio.id_asistencia_vial}>
+                {imagenDeAsistencia(servicio) ? (
+                  <Image
+                    source={imagenDeAsistencia(servicio)}
+                    style={styles.imagen}
+                    resizeMode="cover"
+                  />
+                ) : null}
+                <Text style={styles.nombre}>{servicio.Servicio}</Text>
+                <Text style={styles.precio}>
+                  {Number(servicio.Precio_Bs).toLocaleString('es-BO')} Bs.
+                </Text>
+                <Text style={styles.contacto}>
+                  <MaterialCommunityIcons name="phone-outline" size={16} />{' '}
+                  {servicio.Nro_de_celular}
+                </Text>
+              </View>
+            ))}
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#1c1c1c' },
+  contenido: { padding: 20, paddingTop: 42, paddingBottom: 125 },
+  ceja: { color: '#2fb676', fontWeight: '800', letterSpacing: 1.5 },
+  titulo: { fontSize: 27, fontWeight: '800', color: '#EDE6D8', marginTop: 5 },
+  descripcion: { color: '#e5e7eb', marginTop: 7, lineHeight: 20 },
+  carga: { margin: 28 },
+  error: { color: '#b42318', marginTop: 16 },
+  vacio: { color: '#53645d', textAlign: 'center', marginTop: 30 },
+  empresa: { color: '#EDE6D8', fontSize: 18, fontWeight: '800', marginTop: 26, marginBottom: 10 },
+  card: { backgroundColor: '#273531', borderRadius: 14, padding: 14, marginBottom: 12 },
+  imagen: { height: 145, width: '100%', borderRadius: 10, marginBottom: 10 },
+  nombre: { color: '#EDE6D8', fontSize: 16, fontWeight: '800' },
+  precio: { color: '#2fb676', fontWeight: '800', marginTop: 7 },
+  contacto: { color: '#53645d', marginTop: 8 },
+});
