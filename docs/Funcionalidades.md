@@ -138,7 +138,7 @@ Vender electricos tiene una barrera extra: la desconfianza sobre autonomia y car
 - **Integrado con la API real** (`EstacionesService.obtenerEstaciones`).
 - **Ubicacion del usuario** (expo-location).
 - **Mapa** con las estaciones (react-native-maps en movil; **Leaflet en web**, ver `components/MapaLugar.tsx`).
-- En Mobile el contenedor visual del mapa tiene altura ampliada a `720px`, conservando el ancho,
+- En Mobile el contenedor visual del mapa usa `640px`, igual que Talleres, conservando el ancho,
   controles, marcadores y desplazamiento vertical de la pantalla.
 - **Ruta en auto (web)**: `useRutaCercana` compara tiempos de viaje con OSRM Table entre las estaciones filtradas y dibuja con Route el recorrido al destino accesible mas rapido. Ubicacion mediante `useUbicacion`; permite elegir otro marcador o volver al mas cercano. Muestra distancia y tiempo; si falla, informa el error sin dibujar una recta.
 - **Buscador** y **filtros por tipo de conector** (CCS, CHAdeMO, Tipo 2, Tesla).
@@ -336,6 +336,11 @@ La compilación TypeScript de Mobile y Backend y la exportación web de Expo pas
 No se modificó el Frontend Web ni se agregaron dependencias nuevas en esta iteración.
 
 ### 6.5 Hecho (referencia)
+
+> **Actualización visual de diciembre de 2026:** ver el detalle consolidado en
+> [`Actualizacion-visual-diciembre-2026.md`](Actualizacion-visual-diciembre-2026.md). Incluye el
+> alcance Tesla de Web, la conservación del sidebar, los divisores Mobile y el ajuste del mapa de
+> Estaciones.
 
 - Backend CRUD completo + JWT/bcrypt, migracion a PostgreSQL + pgvector con embeddings Gemini.
 - Backend: `POST /api/auth/registro` (oct 2026) — crea el usuario con rol Cliente (busca el rol por nombre) y devuelve `{token, usuario}`.

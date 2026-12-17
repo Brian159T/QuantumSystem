@@ -54,7 +54,8 @@ const EstacionesScreen_usuario_vehiculo = ({
 }: {
   route?: { params?: { estacionId?: number } };
 }) => {
-  const { esCliente } = useAuth();
+  const { esCliente, esComerciante, esAuxiliarVial } = useAuth();
+  const enableReflection = esCliente && !esComerciante && !esAuxiliarVial;
   const mapaRef = useRef<MapView>(null);
   // ===================================================
   // ESTACIONES
@@ -330,7 +331,7 @@ const EstacionesScreen_usuario_vehiculo = ({
     const esMasCercana = estacionMasCercana?.id_estacion === item.id_estacion;
 
     return (
-      <ReflectionCard style={styles.stationCard} enableReflection={esCliente}>
+      <ReflectionCard style={styles.stationCard} enableReflection={enableReflection}>
         {/* ENCABEZADO */}
 
         <View style={styles.stationTopRow}>
@@ -380,6 +381,8 @@ const EstacionesScreen_usuario_vehiculo = ({
         </View>
 
         {/* INFORMACIÓN */}
+
+        <View style={styles.cardDivider} />
 
         <View style={styles.stationInfoRow}>
           <View

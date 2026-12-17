@@ -10,8 +10,8 @@ import ReflectionCard from '../../components/ReflectionCard';
 import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 export default function AsistenciaVialScreen() {
-  const { esCliente } = useAuth();
-  const enableReflection = esCliente;
+  const { esCliente, esComerciante, esAuxiliarVial } = useAuth();
+  const enableReflection = esCliente && !esComerciante && !esAuxiliarVial;
   const [servicios, setServicios] = useState<AsistenciaVial[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');

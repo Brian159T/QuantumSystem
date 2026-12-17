@@ -68,8 +68,8 @@ function Selector({
 }
 
 export default function RepuestosScreen() {
-  const { esCliente } = useAuth();
-  const enableReflection = esCliente;
+  const { esCliente, esComerciante, esAuxiliarVial } = useAuth();
+  const enableReflection = esCliente && !esComerciante && !esAuxiliarVial;
   const [tiendas, setTiendas] = useState<string[]>([]);
   const [seleccion, setSeleccion] = useState(TODAS);
   const [productos, setProductos] = useState<Producto[]>([]);

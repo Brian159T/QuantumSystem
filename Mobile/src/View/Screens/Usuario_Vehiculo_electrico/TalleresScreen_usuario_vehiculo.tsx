@@ -41,7 +41,8 @@ const TalleresScreen_usuario_vehiculo = ({
 }: {
   route?: { params?: { tallerId?: number } };
 }) => {
-  const { esCliente } = useAuth();
+  const { esCliente, esComerciante, esAuxiliarVial } = useAuth();
+  const enableReflection = esCliente && !esComerciante && !esAuxiliarVial;
   const mapaRef = useRef<MapView>(null);
   const [tiendas, setTiendas] = useState<TiendaMapa[]>([]);
   const [tiendaSeleccionada, setTiendaSeleccionada] = useState<TiendaMapa | null>(null);
@@ -148,7 +149,7 @@ const TalleresScreen_usuario_vehiculo = ({
     const esMasCercano = tallerMasCercano?.id_servicio === item.id_servicio;
 
     return (
-      <ReflectionCard style={styles.workshopCard} enableReflection={esCliente}>
+      <ReflectionCard style={styles.workshopCard} enableReflection={enableReflection}>
         {/* ENCABEZADO */}
 
         <View style={styles.workshopTopRow}>
@@ -194,6 +195,8 @@ const TalleresScreen_usuario_vehiculo = ({
         </View>
 
         {/* ESTADO Y HORARIO */}
+
+        <View style={styles.cardDivider} />
 
         <View style={styles.workshopInfoRow}>
           <View

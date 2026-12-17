@@ -273,6 +273,13 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     minHeight: 38,
   },
+  cardDivider: {
+    height: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    alignSelf: 'stretch',
+    marginTop: 10,
+    marginBottom: 12,
+  },
   stationInfoRow: {
     marginTop: 8,
   },

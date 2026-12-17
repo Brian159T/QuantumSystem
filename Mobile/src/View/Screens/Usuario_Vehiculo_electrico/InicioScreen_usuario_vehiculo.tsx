@@ -71,6 +71,7 @@ function LugarCard({
           ? `Taller #${(lugar as Taller).id_servicio}`
           : `Estación #${(lugar as EstacionCarga).id_estacion}`}
       </Text>
+      <View style={styles.cardDivider} />
       <Text style={{ color: '#454545', fontSize: 12, marginTop: 5 }} numberOfLines={2}>
         {lugar.direccion}
       </Text>
@@ -98,8 +99,8 @@ function LugarCard({
 }
 
 export default function InicioScreen_usuario_vehiculo() {
-  const { esCliente } = useAuth();
-  const enableReflection = esCliente;
+  const { esCliente, esComerciante, esAuxiliarVial } = useAuth();
+  const enableReflection = esCliente && !esComerciante && !esAuxiliarVial;
   const navigation = useNavigation<any>();
   const [estaciones, setEstaciones] = useState<EstacionCarga[]>([]);
   const [talleres, setTalleres] = useState<Taller[]>([]);

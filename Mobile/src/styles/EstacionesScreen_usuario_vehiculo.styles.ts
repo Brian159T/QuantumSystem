@@ -422,10 +422,20 @@ export const styles = StyleSheet.create({
     fontWeight: '400',
   },
   mapContainer: {
-    height: 720,
-    borderRadius: 20,
+    height: 640,
+    borderRadius: 16,
     overflow: 'hidden',
+    marginTop: 16,
     marginBottom: 20,
+    backgroundColor: BG,
+  },
+
+  cardDivider: {
+    height: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    alignSelf: 'stretch',
+    marginTop: 10,
+    marginBottom: 12,
   },
 
   map: {

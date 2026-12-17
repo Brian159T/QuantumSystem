@@ -28,8 +28,9 @@ Los cambios siguientes pertenecen exclusivamente a `Mobile/`; no modifican Backe
   Google sobre el login. El FAB del chatbot conserva su comportamiento y agrega un borde negro de
   1px.
 - Los mapas de Cliente conservan `react-native-maps`, OSRM, geolocalizacion, marcadores y rutas.
-  Solo se ampliaron los contenedores de `EstacionesScreen_usuario_vehiculo` a 720px y de
-  `TalleresScreen_usuario_vehiculo` a 640px para aprovechar mejor el espacio vertical.
+  Los contenedores visuales de `EstacionesScreen_usuario_vehiculo` y
+  `TalleresScreen_usuario_vehiculo` usan ahora la misma referencia de 640px para facilitar el
+  desplazamiento vertical.
 
 ### Dependencias Mobile incorporadas para la descarga del QR
 
@@ -563,6 +564,21 @@ Las paginas **no hacen fetch directamente**: consumen hooks custom que envuelven
 - **Esquema de la BD**: `docs/base-datos.md`
 - **Endpoints** (metodos, rutas, body, respuestas): `docs/Api.md`
 - **Funcionalidades por rol**: `docs/Funcionalidades.md`
+
+## Actualización visual — diciembre de 2026
+
+El contenido principal autenticado del frontend web (`.contenido__cuerpo`) incorpora una capa
+visual basada en `docs/DESIGN TESLA.md`: fondo claro, superficies off-white, tipografía Inter,
+radios compactos, bordes suaves, sombras discretas y azul eléctrico reservado para acciones
+primarias. El alcance incluye Cliente, Administrador, Comerciante y Auxiliar Vial. Los selectores
+están limitados al contenido y no modifican el sidebar, la navegación ni las páginas públicas.
+
+Los reflejos Web siguen restringidos a Cliente y Administrador; Comerciante y Auxiliar Vial reciben
+el rediseño base, pero no las capas luminosas.
+
+En Mobile, Estaciones usa las mismas dimensiones de mapa que Talleres (640 de alto, radio 16 y
+margen superior 16). Las tarjetas de Inicio Usuario, Estaciones y Talleres incorporan `cardDivider`.
+Mobile no usa el diseño Tesla.
 - **Stack y decisiones detalladas**: `docs/Decisiones-tecnicas.md`
 
 ## Actualización final — noviembre de 2026

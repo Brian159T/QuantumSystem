@@ -317,3 +317,13 @@ Validaciones realizadas:
 - Metro escuchando en `0.0.0.0:8081`.
 - Backend escuchando en `0.0.0.0:4000`.
 
+## Actualización visual — diciembre de 2026
+
+- El mapa de Estaciones se igualó al de Talleres: 640px de alto, radio 16, margen superior 16 y
+  scroll vertical conservado. Marcadores, geolocalización, OSRM, zoom y controles no cambiaron.
+- Las tarjetas de Inicio Usuario, Estaciones y Talleres incorporan `cardDivider`, una línea de 1px
+  entre título y contenido.
+- El diseño Tesla es exclusivo del frontend Web; no se aplica a Mobile.
+- Los reflejos Mobile se condicionan exclusivamente a Cliente y Administrador.
+- TypeScript Mobile y build Web pasan correctamente. Falta validación visual manual en Expo Go.
+

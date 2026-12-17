@@ -539,6 +539,13 @@ cd Frontend && npm run dev | build | lint | preview
 - Endpoints: `docs/Api.md`
 - Funcionalidades por rol: `docs/Funcionalidades.md`
 
+## Actualización visual posterior — diciembre de 2026
+
+El detalle consolidado de la aplicación del diseño Tesla en Web, el alcance por rol de los
+reflejos, el ajuste del mapa Mobile y los divisores de tarjetas está en
+[`Actualizacion-visual-diciembre-2026.md`](Actualizacion-visual-diciembre-2026.md). No se cambiaron
+Backend, base de datos, permisos ni dependencias.
+
 ## Actualizaciones implementadas en noviembre de 2026
 
 1. **QR de reserva desde la BD**: el codigo mostrado al invitado no se inventa en el frontend. `POST /api/reservas` devuelve el `Codigo_Reserva` generado por PostgreSQL y `CreacionQr.tsx` genera el PNG con `qrcode`. La UI usa una ventana de confirmacion con resumen, titulo "Este es el QR de tu reserva" y descarga.
@@ -581,8 +588,8 @@ blanco como PNG. `expo-media-library@18.2.1` solicita permiso y guarda el archiv
 La escritura en galeria requiere validacion manual en Expo Go o Development Build con permisos
 del dispositivo.
 
-22. **Ajustes visuales sin cambio de logica**: los mapas de Cliente solo ampliaron sus alturas
-a 720px (Estaciones) y 640px (Talleres); OSRM, geolocalizacion, marcadores y rutas permanecen
+22. **Ajustes visuales sin cambio de logica**: los mapas de Cliente usan ahora una altura comun
+de 640px en Estaciones y Talleres; OSRM, geolocalizacion, marcadores y rutas permanecen
 sin cambios. El login solo reordena Google sobre el acceso normal y conserva OAuth/Client ID.
-El FAB del chatbot añade un borde negro de 1px. No se modificaron Backend, PostgreSQL ni la
-plataforma web.
+El FAB del chatbot añade un borde negro de 1px. Los ajustes Tesla se limitan al contenido Web
+privado y el Mobile conserva su identidad visual. No se modificaron Backend ni PostgreSQL.
