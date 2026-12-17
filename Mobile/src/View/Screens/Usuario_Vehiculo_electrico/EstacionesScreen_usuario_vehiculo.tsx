@@ -21,6 +21,8 @@ import * as Location from 'expo-location';
 import EstacionesService, { EstacionCarga } from '../../../Model/EstacionesService';
 
 import useRutaViewModel from '../../../ViewModel/UseRutaViewModel';
+import ReflectionCard from '../../components/ReflectionCard';
+import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 import {
   styles,
@@ -52,6 +54,7 @@ const EstacionesScreen_usuario_vehiculo = ({
 }: {
   route?: { params?: { estacionId?: number } };
 }) => {
+  const { esCliente } = useAuth();
   const mapaRef = useRef<MapView>(null);
   // ===================================================
   // ESTACIONES
@@ -327,7 +330,7 @@ const EstacionesScreen_usuario_vehiculo = ({
     const esMasCercana = estacionMasCercana?.id_estacion === item.id_estacion;
 
     return (
-      <View style={styles.stationCard}>
+      <ReflectionCard style={styles.stationCard} enableReflection={esCliente}>
         {/* ENCABEZADO */}
 
         <View style={styles.stationTopRow}>
@@ -506,7 +509,7 @@ const EstacionesScreen_usuario_vehiculo = ({
             <Text style={styles.routeBtnText}>Ver ruta</Text>
           </BotonAnimado>
         </View>
-      </View>
+      </ReflectionCard>
     );
   };
 

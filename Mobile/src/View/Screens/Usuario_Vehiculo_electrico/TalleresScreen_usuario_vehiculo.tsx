@@ -18,6 +18,8 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import useTalleresViewModel from '../../../ViewModel/Usetalleresviewmodel';
 import useRutaViewModel from '../../../ViewModel/UseRutaViewModel';
+import ReflectionCard from '../../components/ReflectionCard';
+import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 import { Taller } from '../../../Model/TalleresService';
 import { obtenerTiendasMapa, TiendaMapa } from '../../../Model/ProductosService';
@@ -39,6 +41,7 @@ const TalleresScreen_usuario_vehiculo = ({
 }: {
   route?: { params?: { tallerId?: number } };
 }) => {
+  const { esCliente } = useAuth();
   const mapaRef = useRef<MapView>(null);
   const [tiendas, setTiendas] = useState<TiendaMapa[]>([]);
   const [tiendaSeleccionada, setTiendaSeleccionada] = useState<TiendaMapa | null>(null);
@@ -145,7 +148,7 @@ const TalleresScreen_usuario_vehiculo = ({
     const esMasCercano = tallerMasCercano?.id_servicio === item.id_servicio;
 
     return (
-      <View style={styles.workshopCard}>
+      <ReflectionCard style={styles.workshopCard} enableReflection={esCliente}>
         {/* ENCABEZADO */}
 
         <View style={styles.workshopTopRow}>
@@ -299,7 +302,7 @@ const TalleresScreen_usuario_vehiculo = ({
             <Text style={styles.appointmentBtnText}>{'Ver ruta'}</Text>
           </BotonAnimado>
         </View>
-      </View>
+      </ReflectionCard>
     );
   };
 

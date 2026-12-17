@@ -17,6 +17,8 @@ import {
   TEXT_MID,
 } from '../../../styles/InicioScreen_usuario_vehiculo.styles';
 import * as Location from 'expo-location';
+import ReflectionCard from '../../components/ReflectionCard';
+import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 type Coordenada = { latitude: number; longitude: number };
 type Lugar = EstacionCarga | Taller;
@@ -39,16 +41,18 @@ function LugarCard({
   origen,
   taller = false,
   onRuta,
+  enableReflection,
 }: {
   lugar: Lugar;
   origen: Coordenada | null;
   taller?: boolean;
   onRuta: () => void;
+  enableReflection: boolean;
 }) {
   const km = origen ? distancia(origen, lugar) : null;
   const activo = String(lugar.Estado || '').toLowerCase() === (taller ? 'disponible' : 'activo');
   return (
-    <View style={styles.stationCard}>
+    <ReflectionCard style={styles.stationCard} enableReflection={enableReflection}>
       <View style={styles.stationCardTop}>
         <View style={styles.stationIconBox}>
           <MaterialCommunityIcons
@@ -67,7 +71,7 @@ function LugarCard({
           ? `Taller #${(lugar as Taller).id_servicio}`
           : `Estación #${(lugar as EstacionCarga).id_estacion}`}
       </Text>
-      <Text style={{ color: TEXT_MID, fontSize: 12, marginTop: 5 }} numberOfLines={2}>
+      <Text style={{ color: '#454545', fontSize: 12, marginTop: 5 }} numberOfLines={2}>
         {lugar.direccion}
       </Text>
       <View style={styles.stationInfoRow}>
@@ -81,7 +85,7 @@ function LugarCard({
             {lugar.Estado || 'Sin estado'}
           </Text>
         </View>
-        <Text style={{ color: TEXT_MID, fontSize: 11 }} numberOfLines={1}>
+        <Text style={{ color: '#454545', fontSize: 11 }} numberOfLines={1}>
           {lugar.horarios}
         </Text>
       </View>
@@ -89,11 +93,13 @@ function LugarCard({
         <MaterialCommunityIcons name="map-marker-path" size={13} color={WHITE} />
         <Text style={styles.routeBtnText}>Ver ruta</Text>
       </BotonAnimado>
-    </View>
+    </ReflectionCard>
   );
 }
 
 export default function InicioScreen_usuario_vehiculo() {
+  const { esCliente } = useAuth();
+  const enableReflection = esCliente;
   const navigation = useNavigation<any>();
   const [estaciones, setEstaciones] = useState<EstacionCarga[]>([]);
   const [talleres, setTalleres] = useState<Taller[]>([]);
@@ -184,7 +190,8 @@ export default function InicioScreen_usuario_vehiculo() {
               No hay estaciones con coordenadas disponibles.
             </Text>
           ) : (
-            cercanas.map((item) => (
+            <View style={styles.cardsGrid}>
+            {cercanas.map((item) => (
               <LugarCard
                 key={item.id_estacion}
                 lugar={item}
@@ -192,8 +199,10 @@ export default function InicioScreen_usuario_vehiculo() {
                 onRuta={() =>
                   navigation.navigate('Estaciones de Carga', { estacionId: item.id_estacion })
                 }
+                enableReflection={enableReflection}
               />
-            ))
+            ))}
+            </View>
           )}
         </View>
         <View style={styles.carouselSection}>
@@ -211,7 +220,8 @@ export default function InicioScreen_usuario_vehiculo() {
               No hay talleres con coordenadas disponibles.
             </Text>
           ) : (
-            talleresCercanos.map((item) => (
+            <View style={styles.cardsGrid}>
+            {talleresCercanos.map((item) => (
               <LugarCard
                 key={item.id_servicio}
                 lugar={item}
@@ -220,8 +230,10 @@ export default function InicioScreen_usuario_vehiculo() {
                 onRuta={() =>
                   navigation.navigate('Talleres Autorizados', { tallerId: item.id_servicio })
                 }
+                enableReflection={enableReflection}
               />
-            ))
+            ))}
+            </View>
           )}
         </View>
       </ScrollView>

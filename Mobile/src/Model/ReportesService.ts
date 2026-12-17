@@ -18,6 +18,8 @@ export interface ReporteGraficos {
     maximoModelo: number;
     diasPrincipales: string[];
     maximoDia: number;
+    modelos: [string, number][];
+    dias: [string, number][];
   };
   estaciones: {
     total: number;

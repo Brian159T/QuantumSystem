@@ -221,16 +221,16 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  carouselList: {
-    paddingLeft: CARD_SIDE_PADDING,
-    paddingRight: CARD_SIDE_PADDING - CARD_GAP,
+  cardsGrid: {
+    flexDirection: 'column',
     gap: CARD_GAP,
+    paddingHorizontal: CARD_SIDE_PADDING,
   },
 
   // STATION CARD (carrusel)
   stationCard: {
-    width: CARD_WIDTH,
-    backgroundColor: BG,
+    width: '100%',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: WHITE,
     borderRadius: 12,
@@ -239,7 +239,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0,
     shadowRadius: 10,
     elevation: 0,
-    minHeight: 250,
+    minHeight: 220,
   },
   stationCardTop: {
     flexDirection: 'row',
@@ -258,16 +258,16 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   stationDistanceValue: {
-    color: TEXT_DARK,
+    color: '#000000',
     fontSize: 13,
     fontWeight: '400',
   },
   stationDistanceUnit: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 9,
   },
   stationName: {
-    color: TEXT_DARK,
+    color: '#000000',
     fontSize: 13,
     fontWeight: '400',
     marginTop: 10,
@@ -319,7 +319,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   stationPrice: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 10,
     fontWeight: '500',
   },

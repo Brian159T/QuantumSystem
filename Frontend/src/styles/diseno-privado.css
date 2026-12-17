@@ -143,6 +143,75 @@ body:has(.espacio-privado) { background: #070f0f; }
 .espacio-privado .barra-lateral__cuenta { margin-top: 40px; }
 }
 @media(prefers-reduced-motion: reduce) { .espacio-privado *, .espacio-privado *::before, .espacio-privado *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Reflejos premium: únicamente Cliente y Administrador. Comerciante y Auxiliar
+   comparten parte de la navegación, por eso se excluyen explícitamente. */
+.aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card),
+.aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card) {
+  --reflejo: rgba(0, 200, 212, 0.35);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card)::before,
+.aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--reflejo), transparent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.4s ease;
+}
+
+.aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card)::after,
+.aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto;
+  width: 70%;
+  transform: translateX(-180%) skewX(-20deg);
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.05) 30%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.05) 70%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card):hover,
+  .aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card):hover {
+    border-color: var(--reflejo);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15), 0 0 40px rgba(0,200,212,0.10);
+  }
+  .aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card):hover::before,
+  .aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card):hover::before { opacity: 1; }
+  .aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .tarjeta-servicio, .asistencia-vial-card, .repuesto-card):hover::after,
+  .aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-gestion, .tarjeta-ruta, .producto-gestion-card):hover::after {
+    transform: translateX(180%) skewX(-20deg);
+    transition: transform 0.7s ease;
+  }
+}
+
+.aplicacion--cliente .repuesto-card__imagen::before {
+  content: '';
+  position: absolute;
+  inset: 10% 15%;
+  background: radial-gradient(ellipse at center, rgba(0,200,212,0.18), transparent 70%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+.aplicacion--cliente .repuesto-card__imagen img {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aplicacion--cliente :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .asistencia-vial-card, .producto-gestion-card)::after,
+  .aplicacion--administrador :is(.tarjeta-estadistica, .grafico-tarjeta, .tarjeta-ruta, .producto-gestion-card)::after { transition: none; transform: none; }
+}
 /* Ajustes de integración con las reglas compartidas y los controles existentes. */
 .aplicacion.espacio-privado .contenido__cuerpo { max-width: 1200px; padding: 64px 48px 108px; }
 .aplicacion--cliente.espacio-privado { background: #fff; }

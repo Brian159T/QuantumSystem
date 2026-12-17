@@ -16,6 +16,8 @@ import {
   Producto,
 } from '../../../Model/ProductosService';
 import { imagenDeProducto } from '../../../Utils/imagenesCatalogo';
+import ReflectionCard from '../../components/ReflectionCard';
+import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 const TODAS = '__todas__';
 const precio = (valor: number) =>
@@ -66,6 +68,8 @@ function Selector({
 }
 
 export default function RepuestosScreen() {
+  const { esCliente } = useAuth();
+  const enableReflection = esCliente;
   const [tiendas, setTiendas] = useState<string[]>([]);
   const [seleccion, setSeleccion] = useState(TODAS);
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -122,7 +126,7 @@ export default function RepuestosScreen() {
           <Text style={styles.categoria}>{categoria}</Text>
           <View style={styles.grid}>
             {lista.map((producto) => (
-              <View key={producto.id_Productos} style={styles.card}>
+              <ReflectionCard key={producto.id_Productos} enableReflection={enableReflection} style={styles.card} imageGlow>
                 {imagenDeProducto(producto) ? (
                   <Image
                     source={imagenDeProducto(producto)}
@@ -137,7 +141,7 @@ export default function RepuestosScreen() {
                 <Text style={styles.nombre}>{producto.Nombre_Producto}</Text>
                 <Text style={styles.precio}>{precio(producto['Precio_Producto_(BS)'])}</Text>
                 {seleccion === TODAS && <Text style={styles.tienda}>{producto.Nombre_Tienda}</Text>}
-              </View>
+              </ReflectionCard>
             ))}
           </View>
         </View>
@@ -174,7 +178,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: {
     width: '47.5%',
-    backgroundColor: '#273531',
+    backgroundColor: '#ffffff',
     borderRadius: 14,
     padding: 10,
     marginBottom: 2,
@@ -187,7 +191,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f3f5f4',
     borderRadius: 10,
   },
-  nombre: { color: '#EDE6D8', fontWeight: '700', marginTop: 8, minHeight: 38 },
+  nombre: { color: '#000000', fontWeight: '700', marginTop: 8, minHeight: 38 },
   precio: { color: '#2fb676', fontWeight: '800', marginTop: 5 },
-  tienda: { color: '#6d7b75', fontSize: 11, marginTop: 5 },
+  tienda: { color: '#454545', fontSize: 11, marginTop: 5 },
 });

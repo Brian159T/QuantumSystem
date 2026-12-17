@@ -276,6 +276,9 @@ No es necesario regenerar el APK para cambios JavaScript o TypeScript. Solo ser�
 
 ### Grafana Mobile no carga
 
+Mobile dejó de depender de Grafana para los gráficos administrativos. Ahora usa SVG nativo con
+los datos agregados de `GET /api/reportes/graficos`; Grafana continúa reservado para Web.
+
 La integración WebView y los dashboards están implementados, pero el dispositivo todavía puede
 mostrar `ERR_CONNECTION_TIMED_OUT`. Revisar `EXPO_PUBLIC_GRAFANA_URL`, la IP LAN de la PC, el
 puerto 3000, el firewall de red privada y la sesión autorizada de Grafana. No usar localhost desde
@@ -283,7 +286,7 @@ el teléfono ni habilitar acceso público como solución.
 
 ### Descarga del QR no confirmada
 
-Mobile genera el QR real y utiliza `react-native-view-shot` más `expo-media-library`, pero **la
+Mobile genera el QR real y utiliza `react-native-view-shot`, `expo-media-library` y `expo-sharing`; la
 descarga PNG todavía no funciona de forma confirmada en Expo Go**. Falta validar permisos y galería
 en un dispositivo físico; si Expo Go no basta, se deberá probar una Development Build sin cambiar
 el contenido del QR.

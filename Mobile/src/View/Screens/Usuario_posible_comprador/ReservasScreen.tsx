@@ -17,6 +17,7 @@ import ReservaQr from '../../components/ReservaQr';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as MediaLibrary from 'expo-media-library';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import ColoresService from '../../../Model/ColoresService';
 import ReservasService, { ReservaCreada } from '../../../Model/ReservasService';
@@ -401,7 +402,8 @@ export class ReservasScreen extends Component<ReservasProps, State> {
     this.setState({ descargandoQr: true });
     try {
       const permiso = await MediaLibrary.requestPermissionsAsync();
-      if (!permiso.granted) {
+      /* La captura y la opción de compartir también sirven cuando Expo Go no concede galería. */
+      if (!permiso.granted && !(await Sharing.isAvailableAsync())) {
         Alert.alert('Permiso necesario', 'Permite el acceso a fotos para guardar el código QR.');
         return;
       }
@@ -409,10 +411,23 @@ export class ReservasScreen extends Component<ReservasProps, State> {
         format: 'png',
         quality: 1,
         result: 'tmpfile',
+        width: 512,
+        height: 512,
       });
       const archivo = await FileSystem.getInfoAsync(uri);
       if (!archivo.exists) throw new Error('La captura PNG no se generó.');
-      const asset = await MediaLibrary.createAssetAsync(uri);
+      const destino = `${FileSystem.cacheDirectory}QuantumApp_Reserva_${this.state.confirmacion.replace(/[^a-zA-Z0-9_-]/g, '_')}_QR.png`;
+      await FileSystem.copyAsync({ from: uri, to: destino });
+      if (!permiso.granted) {
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(destino, { mimeType: 'image/png', dialogTitle: 'Exportar código QR' });
+          Alert.alert('Código QR listo', 'Elige dónde guardar o compartir la imagen.');
+          return;
+        }
+        Alert.alert('Permiso necesario', 'No se concedieron los permisos necesarios para guardar la imagen. Puedes utilizar la opción de compartir para exportar tu código QR.');
+        return;
+      }
+      const asset = await MediaLibrary.createAssetAsync(destino);
       try {
         const album = await MediaLibrary.getAlbumAsync('QuantumApp');
         if (album) await MediaLibrary.addAssetsToAlbumAsync([asset], album, false);

@@ -296,7 +296,7 @@ export const styles = StyleSheet.create({
 
   // WORKSHOP CARD
   workshopCard: {
-    backgroundColor: BG,
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: WHITE,
@@ -326,7 +326,7 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   workshopName: {
-    color: TEXT_DARK,
+    color: '#000000',
     fontSize: 14,
     fontWeight: '400',
     flexShrink: 1,
@@ -338,7 +338,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
   },
   workshopAddress: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 10,
     flexShrink: 1,
   },
@@ -346,12 +346,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   workshopDistanceValue: {
-    color: TEXT_DARK,
+    color: '#000000',
     fontSize: 15,
     fontWeight: '400',
   },
   workshopDistanceUnit: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 9,
   },
 
@@ -392,7 +392,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: OFF_WHITE,
+    backgroundColor: '#f1f3f2',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -410,7 +410,7 @@ export const styles = StyleSheet.create({
     marginTop: 10,
   },
   specialtyTag: {
-    backgroundColor: OFF_WHITE,
+    backgroundColor: '#f1f3f2',
     borderWidth: 1,
     borderColor: SUBTLE,
     borderRadius: 999,
@@ -418,7 +418,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   specialtyTagText: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 9,
     fontWeight: '600',
   },
@@ -438,7 +438,7 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
   workshopRating: {
-    color: TEXT_DARK,
+    color: '#000000',
     fontSize: 12,
     fontWeight: '400',
   },
@@ -447,7 +447,7 @@ export const styles = StyleSheet.create({
     fontSize: 12,
   },
   workshopReviews: {
-    color: TEXT_MID,
+    color: '#454545',
     fontSize: 11,
     fontWeight: '500',
   },

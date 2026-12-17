@@ -28,11 +28,16 @@ El rol nunca se concede automaticamente por dominio, correo o proveedor.
 Frontend: VITE_GOOGLE_CLIENT_ID
 Backend: GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET
 
+Mobile: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` y
+`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (solo IDs públicos; nunca secretos). El Backend continúa
+validando la audiencia con `GOOGLE_CLIENT_ID`.
+
 El secreto de Google debe permanecer unicamente en Backend/.env. Despues de modificar variables VITE_*, hay que reiniciar Vite.
 
 ## Estado de Google en Mobile — diciembre de 2026
 
-Mobile conserva la cadena `LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService` y
+Mobile conserva la cadena `LoginButton -> GoogleAuthViewModel -> AuthViewModel -> AuthService` y ahora
+separa los Client ID por plataforma en lugar de reutilizar un único valor. La cadena y el endpoint
 el endpoint `POST /api/auth/google`, pero **el inicio de sesión con Google todavía no funciona en
 Mobile**. El login tradicional no depende de este flujo.
 

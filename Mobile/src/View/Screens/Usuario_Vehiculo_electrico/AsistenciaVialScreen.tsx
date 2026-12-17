@@ -6,8 +6,12 @@ import {
   obtenerAsistenciasDisponibles,
 } from '../../../Model/AsistenciasVialesService';
 import { imagenDeAsistencia } from '../../../Utils/imagenesCatalogo';
+import ReflectionCard from '../../components/ReflectionCard';
+import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 export default function AsistenciaVialScreen() {
+  const { esCliente } = useAuth();
+  const enableReflection = esCliente;
   const [servicios, setServicios] = useState<AsistenciaVial[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -38,7 +42,7 @@ export default function AsistenciaVialScreen() {
           {servicios
             .filter((servicio) => servicio.Nombre_Empresa === empresa)
             .map((servicio) => (
-              <View style={styles.card} key={servicio.id_asistencia_vial}>
+              <ReflectionCard style={styles.card} key={servicio.id_asistencia_vial} enableReflection={enableReflection} imageGlow>
                 {imagenDeAsistencia(servicio) ? (
                   <Image
                     source={imagenDeAsistencia(servicio)}
@@ -54,7 +58,7 @@ export default function AsistenciaVialScreen() {
                   <MaterialCommunityIcons name="phone-outline" size={16} />{' '}
                   {servicio.Nro_de_celular}
                 </Text>
-              </View>
+              </ReflectionCard>
             ))}
         </View>
       ))}
@@ -71,9 +75,9 @@ const styles = StyleSheet.create({
   error: { color: '#b42318', marginTop: 16 },
   vacio: { color: '#53645d', textAlign: 'center', marginTop: 30 },
   empresa: { color: '#EDE6D8', fontSize: 18, fontWeight: '800', marginTop: 26, marginBottom: 10 },
-  card: { backgroundColor: '#273531', borderRadius: 14, padding: 14, marginBottom: 12 },
+  card: { backgroundColor: '#ffffff', borderRadius: 14, padding: 14, marginBottom: 12 },
   imagen: { height: 145, width: '100%', borderRadius: 10, marginBottom: 10 },
-  nombre: { color: '#EDE6D8', fontSize: 16, fontWeight: '800' },
+  nombre: { color: '#000000', fontSize: 16, fontWeight: '800' },
   precio: { color: '#2fb676', fontWeight: '800', marginTop: 7 },
-  contacto: { color: '#53645d', marginTop: 8 },
+  contacto: { color: '#454545', marginTop: 8 },
 });

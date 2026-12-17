@@ -1,6 +1,6 @@
 import BotonAnimado from '../../components/BotonAnimado';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
-import { ScrollView, Text, View, Image, StatusBar, StyleSheet } from 'react-native';
+import { ScrollView, Text, View, StatusBar } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
@@ -12,10 +12,7 @@ import {
   RED,
   BG,
   WHITE,
-  OFF_WHITE,
-  SUBTLE,
   TEXT_DARK,
-  TEXT_MID,
 } from '../../../styles/Interfaz_Administrador_Inicio.styles';
 import Saludo from '../../components/Saludo';
 import http from '../../../Config/http';
@@ -99,21 +96,28 @@ const RECENT_ACTIVITY = [
 ];
 
 const Interfaz_Administrador_Inicio = () => {
-  const [overview, setOverview] = useState(INITIAL_OVERVIEW);
+  const [overview, setOverview] = useState({ vehicleModels: 0, workshops: 0, chargingStations: 0, users: 0, pendingReview: 0 });
+  const managementSections = [
+    { id: 'vehicles', title: 'Vehículos', subtitle: `${overview.vehicleModels} modelos registrados`, icon: 'car-multiple', color: BLUE },
+    { id: 'workshops', title: 'Talleres autorizados', subtitle: `${overview.workshops} ubicaciones registradas`, icon: 'wrench-outline', color: PURPLE },
+    { id: 'stations', title: 'Estaciones de carga', subtitle: `${overview.chargingStations} ubicaciones registradas`, icon: 'ev-station', color: GREEN },
+    { id: 'users', title: 'Usuarios', subtitle: `${overview.users} cuentas registradas`, icon: 'account-multiple-outline', color: ORANGE },
+  ];
   useEffect(() => {
     Promise.all([
       http.get('/vehiculos'),
       http.get('/estaciones-carga'),
       http.get('/servicios-tecnicos'),
+      http.get('/usuarios'),
     ])
-      .then(([vehiculos, estaciones, talleres]) =>
-        setOverview((actual) => ({
-          ...actual,
+      .then(([vehiculos, estaciones, talleres, usuarios]) =>
+        setOverview({
           vehicleModels: vehiculos.data.body.length,
           chargingStations: estaciones.data.body.length,
           workshops: talleres.data.body.length,
-          vehiclePhotos: vehiculos.data.body.length,
-        }))
+          users: usuarios.data.body.length,
+          pendingReview: 0,
+        })
       )
       .catch(() => undefined);
   }, []);
@@ -137,7 +141,7 @@ const Interfaz_Administrador_Inicio = () => {
           administrador
         />
         {/* ── ALERTA DE PENDIENTES ── */}
-        {overview.pendingReview > 0 && (
+        {false && (
           <View style={styles.alertBanner}>
             <View style={styles.alertIconBox}>
               <MaterialCommunityIcons name="alert-circle-outline" size={20} color={ORANGE} />
@@ -158,21 +162,21 @@ const Interfaz_Administrador_Inicio = () => {
             <View style={[styles.statIconBox, { backgroundColor: `${BLUE}18` }]}>
               <MaterialCommunityIcons name="car-multiple" size={18} color={BLUE} />
             </View>
-            <Text style={styles.statValue}>{overview.vehicleModels}</Text>
+            <Text style={[styles.statValue, { color: '#000000' }]}>{overview.vehicleModels}</Text>
             <Text style={styles.statLabel}>{'Modelos'}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: `${GREEN}18` }]}>
               <MaterialCommunityIcons name="ev-station" size={18} color={GREEN} />
             </View>
-            <Text style={styles.statValue}>{overview.chargingStations}</Text>
+            <Text style={[styles.statValue, { color: '#000000' }]}>{overview.chargingStations}</Text>
             <Text style={styles.statLabel}>{'Estaciones'}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: `${PURPLE}18` }]}>
               <MaterialCommunityIcons name="wrench-outline" size={18} color={PURPLE} />
             </View>
-            <Text style={styles.statValue}>{overview.workshops}</Text>
+            <Text style={[styles.statValue, { color: '#000000' }]}>{overview.workshops}</Text>
             <Text style={styles.statLabel}>{'Talleres'}</Text>
           </View>
         </View>
@@ -182,13 +186,13 @@ const Interfaz_Administrador_Inicio = () => {
           <Text style={styles.sectionTitle}>{'Gestión de contenido'}</Text>
 
           <View style={styles.managementGrid}>
-            {MANAGEMENT_SECTIONS.map((s) => (
-              <BotonAnimado key={s.id} style={styles.managementCard} activeOpacity={0.85}>
+            {managementSections.map((s) => (
+              <BotonAnimado key={s.id} style={[styles.managementCard, { backgroundColor: '#ffffff' }]} activeOpacity={0.85}>
                 <View style={[styles.managementIconBox, { backgroundColor: `${s.color}18` }]}>
                   <MaterialCommunityIcons name={s.icon as any} size={24} color={s.color} />
                 </View>
-                <Text style={styles.managementTitle}>{s.title}</Text>
-                <Text style={styles.managementSubtitle}>{s.subtitle}</Text>
+                <Text style={[styles.managementTitle, { color: '#000000' }]}>{s.title}</Text>
+                <Text style={[styles.managementSubtitle, { color: '#454545' }]}>{s.subtitle}</Text>
 
                 <View style={styles.managementFooter}>
                   <Text style={[styles.managementLink, { color: s.color }]}>{'Gestionar'}</Text>
@@ -246,7 +250,7 @@ const Interfaz_Administrador_Inicio = () => {
           </View>
 
           <View style={{ marginTop: 12, gap: 10 }}>
-            {RECENT_ACTIVITY.map((a) => (
+            {false && RECENT_ACTIVITY.map((a) => (
               <View key={a.id} style={styles.activityRow}>
                 <View style={[styles.activityIconBox, { backgroundColor: `${a.color}18` }]}>
                   <MaterialCommunityIcons name={a.icon as any} size={18} color={a.color} />
@@ -260,6 +264,7 @@ const Interfaz_Administrador_Inicio = () => {
                 <Text style={styles.activityTime}>{a.time}</Text>
               </View>
             ))}
+            <Text style={styles.activityDetail}>No existe un endpoint de auditoría en la API actual.</Text>
           </View>
         </View>
       </ScrollView>

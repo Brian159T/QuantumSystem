@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import GrafanaPanel from '../../components/GrafanaPanel';
+import ReporteGraficoNativo from '../../components/ReporteGraficoNativo';
+import ReflectionCard from '../../components/ReflectionCard';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
-import { URL_PANELES_GRAFANA } from '../../../Config/grafana';
 import {
   obtenerReporteGraficos,
   type ReporteGraficos,
@@ -93,20 +93,20 @@ export default function ReportesAdministradorScreen() {
         showsVerticalScrollIndicator={false}>
         <EncabezadoPrivado
           titulo="Reportes y graficos"
-          descripcion="Consulta los paneles de Grafana y descarga reportes basados en PostgreSQL."
+          descripcion="Consulta indicadores nativos basados en datos reales de PostgreSQL."
           administrador
         />
         <View style={styles.encabezado}>
           <Text style={styles.ceja}>CENTRO DE ANALISIS</Text>
           <Text style={styles.titulo}>Reportes administrativos</Text>
           <Text style={styles.subtitulo}>
-            La tabla y la interpretacion del PDF usan la misma API de reportes que la web.
+            Los gráficos nativos usan la misma API agregada que los reportes de la plataforma web.
           </Text>
         </View>
         {cargando && <ActivityIndicator color="#9DB69D" />}
         {!!error && <Text style={styles.error}>{error}</Text>}
         {PANELES.map((panel) => (
-          <View key={panel.tipo} style={styles.tarjeta}>
+          <ReflectionCard key={panel.tipo} enableReflection radius={12} style={styles.tarjeta} imageGlow={panel.tipo === 'modelo'}>
             <View style={styles.tarjetaCabecera}>
               <Text style={styles.categoria}>{panel.categoria}</Text>
               <Text style={styles.tituloGrafico}>
@@ -115,7 +115,7 @@ export default function ReportesAdministradorScreen() {
               </Text>
               <Text style={styles.descripcionGrafico}>{panel.descripcion}</Text>
             </View>
-            <GrafanaPanel url={URL_PANELES_GRAFANA[panel.tipo]} titulo={panel.titulo} />
+            {reporte && <ReporteGraficoNativo tipo={panel.tipo} reporte={reporte} />}
             <View style={styles.acciones}>
               <TouchableOpacity
                 style={styles.boton}
@@ -124,7 +124,7 @@ export default function ReportesAdministradorScreen() {
                 <Text style={styles.botonTexto}>Descargar reporte PDF</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ReflectionCard>
         ))}
         {!cargando && !error && (
           <Text style={styles.estado}>Datos actualizados desde el backend.</Text>

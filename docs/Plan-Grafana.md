@@ -345,6 +345,10 @@ Entregables adicionales: proceso reproducible de entrenamiento y pronóstico, mi
 
 ## Estado de Grafana en Mobile — diciembre de 2026
 
+Desde esta mejora, Mobile ya no embebe Grafana: el rol Administrador usa gráficos SVG nativos
+alimentados por `GET /api/reportes/graficos`. Grafana se conserva únicamente en Web; la URL y el
+componente WebView quedan como código legado no utilizado por la navegación actual.
+
 Mobile reutiliza los mismos dashboards mediante `react-native-webview`. La URL se centraliza en
 `Mobile/src/Config/grafana.ts` y debe configurarse para un dispositivo físico con:
 
@@ -356,10 +360,9 @@ No debe usarse `localhost` ni `127.0.0.1` desde el teléfono. Grafana debe escuc
 de red local, el puerto 3000 debe estar permitido en el firewall privado y el teléfono debe abrir
 la URL desde su navegador. `allow_embedding = true` no elimina la autenticación.
 
-**Estado actual:** los gráficos de Grafana todavía no cargan correctamente en Mobile y se observa
-`ERR_CONNECTION_TIMED_OUT` cuando la URL no es accesible desde el dispositivo. La WebView muestra
-ahora un diagnóstico descriptivo, pero la conectividad y la sesión autorizada requieren validación
-manual. No se habilitó acceso público ni se desactivaron controles de seguridad.
+**Estado anterior:** los gráficos de Grafana no cargaban correctamente en Mobile y se observaba
+`ERR_CONNECTION_TIMED_OUT` cuando la URL no era accesible desde el dispositivo. La sustitución
+nativa elimina esa dependencia para las pruebas de Mobile sin modificar dashboards ni consultas Web.
 
 ## 9. Operación y verificación de los paneles
 
