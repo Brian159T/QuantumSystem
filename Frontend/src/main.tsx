@@ -13,6 +13,7 @@ import './styles/paginas.css'
 import './styles/temas.css'
 import './styles/diseno.css'
 import './styles/diseno-privado.css'
+import './styles/diseno-ventas-inventario.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

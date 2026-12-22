@@ -593,3 +593,12 @@ de 640px en Estaciones y Talleres; OSRM, geolocalizacion, marcadores y rutas per
 sin cambios. El login solo reordena Google sobre el acceso normal y conserva OAuth/Client ID.
 El FAB del chatbot añade un borde negro de 1px. Los ajustes Tesla se limitan al contenido Web
 privado y el Mobile conserva su identidad visual. No se modificaron Backend ni PostgreSQL.
+
+23. **Rediseño Retail-X del Web (diciembre de 2026)**: los roles Cliente, Auxiliar Vial,
+Comerciante y Administrador usan el estilo definido en `docs/Diseno ventas e invetario.md` a
+través de `Frontend/src/styles/diseno-ventas-inventario.css`. Se mantienen rutas, permisos,
+contenido, datos y acciones. El sidebar usa fondo petróleo, texto blanco y selección blanca con
+texto negro; las tarjetas, filtros y cabeceras usan franja superior negra de 4 px, hover con
+borde negro fino y se eliminó el efecto de reflejo decorativo. El chatbot conserva el RAG y el
+stream SSE; la causa verificada de la falta de conexión fue que el backend no estaba levantado
+en el puerto 4000. El Web ahora revalida el estado del chatbot al abrirlo.

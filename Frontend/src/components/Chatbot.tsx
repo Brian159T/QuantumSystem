@@ -51,6 +51,8 @@ export default function Chatbot() {
   const contadorRef = useRef(0)
 
   useEffect(() => {
+    if (!visible) return
+
     let vigente = true
     obtenerEstado().then((estado) => {
       if (!vigente) return
@@ -65,7 +67,7 @@ export default function Chatbot() {
     return () => {
       vigente = false
     }
-  }, [])
+  }, [visible])
 
   useEffect(() => {
     finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })

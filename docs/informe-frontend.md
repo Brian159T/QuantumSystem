@@ -286,3 +286,34 @@ URL real en dev: `/api/...` → proxy Vite → `http://localhost:4000`.
 ---
 
 **Resumen:** SPA basada en componentes con paginas que consumen hooks (`useDatos.ts`, `useAuth.ts`), hooks que envuelven services, un solo cliente HTTP (`services/apiClient.ts`) que espera el sobre `{error,status,body}`, navegacion por estado en `routes/AppNavigator.tsx` (config en `routes/config.ts`), un contexto de auth en memoria y fallback universal a mocks dentro de cada service.
+
+## Actualización visual Retail-X — diciembre de 2026
+
+La interfaz privada de Cliente, Auxiliar Vial, Comerciante y Administrador se consolidó en
+`styles/diseno-ventas-inventario.css`, importado al final de `main.tsx`. La capa solo cambia
+presentación y no altera la lógica de las páginas.
+
+- Sidebar azul petróleo con texto blanco; la opción seleccionada usa fondo blanco y texto/icono
+  negro. Cuando está oculto, el control queda pegado al margen izquierdo y cambia a fondo blanco
+  e icono negro al pasar el cursor.
+- Cabeceras privadas, tarjetas, filtros y selectores usan superficies blancas con franja negra
+  superior de 4 px, incluyendo `Selecciona una empresa`, acciones rápidas y filtros de conectores.
+- Las acciones de inicio (`Buscar estación`, `Iniciar carga`, `Planificar viaje`, `Historial`)
+  tienen separación visual respecto a `Voltus Neo`; el historial también separa su título de los
+  registros.
+- El hover usa borde negro fino y elevación sutil. `Ver ruta` cambia a texto negro sobre fondo
+  blanco. Se retiró el efecto de reflejo/brillo decorativo de las tarjetas.
+- Se ocultó el cuadrado del recurso gráfico junto a `QUANTUM` en el sidebar sin cambiar la
+  identidad textual.
+
+## Chatbot web: diagnóstico y corrección
+
+El componente `components/Chatbot.tsx` consume `services/chatbotService.ts`, que llama a
+`/api/chatbot/estado` y `/api/chatbot/stream`. La causa verificada de la falta de conexión fue
+operativa: el backend no estaba iniciado en `localhost:4000`. La configuración de Gemini estaba
+presente y, al iniciar el backend, el estado indicó `enLinea: true`; tanto la consulta normal
+como el stream respondieron correctamente.
+
+Para evitar que la interfaz quede bloqueada cuando el backend se inicia después que la web,
+`Chatbot.tsx` vuelve a consultar el estado cada vez que el panel se abre. No se expone ni se
+modifica `API_KEY_GOOGLE_AI_STUDIO`.

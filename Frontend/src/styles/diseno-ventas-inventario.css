@@ -1,0 +1,563 @@
+/*
+ * Rediseño Retail-X para los espacios autenticados.
+ * Esta capa solo modifica presentación; la navegación, permisos, datos y
+ * acciones siguen definidos por los componentes existentes.
+ */
+
+.espacio-privado {
+  --vi-fondo: #f0f0f0;
+  --vi-superficie: #ffffff;
+  --vi-sidebar: #172b36;
+  --vi-sidebar-activo: #40545f;
+  --vi-sidebar-hover: #304550;
+  --vi-texto: #15191d;
+  --vi-muted: #667078;
+  --vi-borde: #e9ebed;
+  --vi-azul: #2785e8;
+  --vi-verde: #32c653;
+  --vi-violeta: #8170f4;
+  --vi-rojo: #f34b45;
+  --vi-radio: 16px;
+  --vi-sombra: 0 2px 10px rgba(23, 43, 54, 0.035);
+  background: var(--vi-fondo) !important;
+  color: var(--vi-texto) !important;
+  color-scheme: light;
+  min-height: 100dvh;
+  padding-left: 270px;
+}
+
+body:has(#root .espacio-privado) {
+  background: var(--vi-fondo);
+}
+
+.espacio-privado .contenido,
+.espacio-privado .contenido__cuerpo {
+  background: var(--vi-fondo) !important;
+}
+
+.espacio-privado .contenido__cuerpo {
+  width: 100%;
+  max-width: none;
+  padding: 20px 28px 48px;
+  animation: none;
+}
+
+/* Sidebar */
+.espacio-privado .barra-lateral,
+.espacio-privado .panel-lateral {
+  position: fixed;
+  z-index: 50;
+  background: var(--vi-sidebar) !important;
+  color: #e8eff3 !important;
+  border: 0 !important;
+  border-radius: var(--vi-radio);
+  box-shadow: none;
+}
+
+.espacio-privado .barra-lateral {
+  inset: 20px auto 20px 20px;
+  width: 230px;
+  padding: 20px 14px;
+  overflow-y: auto;
+}
+
+.espacio-privado .barra-lateral,
+.espacio-privado .barra-lateral :is(a, span, p, button, svg) {
+  color: #ffffff !important;
+}
+
+.espacio-privado .barra-lateral__marca {
+  min-height: 44px;
+  margin: 0 8px 28px;
+  padding-bottom: 20px;
+  gap: 8px;
+  border-bottom: 1px solid rgba(232, 239, 243, 0.16);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.espacio-privado .barra-lateral__marca img {
+  display: none;
+}
+
+.espacio-privado .barra-lateral__etiqueta {
+  margin: 0 12px 12px;
+  color: #aab8bf;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.espacio-privado .barra-lateral__nav {
+  display: grid;
+  gap: 6px;
+}
+
+.espacio-privado .barra-lateral__nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  color: #e8eff3;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.espacio-privado .barra-lateral__nav a:hover {
+  background: var(--vi-sidebar-hover);
+  color: #fff;
+}
+
+.espacio-privado .barra-lateral__nav a[aria-current='page'] {
+  background: var(--vi-sidebar-activo);
+  background: #ffffff;
+  color: #15191d;
+  font-weight: 600;
+}
+
+.espacio-privado .barra-lateral__nav a[aria-current='page'] :is(span, svg) {
+  color: #15191d !important;
+}
+
+.espacio-privado .barra-lateral__nav svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  stroke-width: 1.8;
+}
+
+.espacio-privado .barra-lateral__cuenta {
+  margin-top: auto;
+  padding: 20px 8px 0;
+  border-top: 1px solid rgba(232, 239, 243, 0.16);
+  color: #e8eff3;
+}
+
+.espacio-privado .barra-lateral__cuenta .saludo__nombre,
+.espacio-privado .barra-lateral__cuenta .saludo__rol {
+  color: #e8eff3;
+}
+
+.espacio-privado .barra-lateral__cuenta .saludo__avatar {
+  background: var(--vi-azul);
+  color: #fff;
+}
+
+.espacio-privado .barra-lateral__cuenta .boton {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid rgba(232, 239, 243, 0.3);
+  border-radius: 10px;
+  background: transparent;
+  color: #e8eff3;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.espacio-privado .barra-lateral__cuenta .boton:hover {
+  background: var(--vi-sidebar-hover);
+  border-color: #fff;
+  box-shadow: none;
+}
+
+.espacio-privado .control-barra-lateral {
+  top: 28px;
+  left: 262px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--vi-borde);
+  border-radius: 10px;
+  background: var(--vi-superficie);
+  color: var(--vi-muted);
+  box-shadow: var(--vi-sombra);
+}
+
+.espacio-privado .control-barra-lateral:hover {
+  background: #ffffff;
+  border-color: #000000;
+  color: #000000;
+  box-shadow: 0 6px 16px rgba(21, 25, 29, 0.14);
+}
+
+.espacio-privado--barra-oculta {
+  padding-left: 0;
+}
+
+.espacio-privado--barra-oculta .control-barra-lateral {
+  left: 16px;
+}
+
+/* Cabecera de sección y superficies */
+.espacio-privado .encabezado-privado {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 92px;
+  margin: 0 0 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--vi-borde);
+  border-radius: var(--vi-radio);
+  background: var(--vi-superficie);
+  box-shadow: var(--vi-sombra);
+  animation: none;
+}
+
+.espacio-privado .encabezado-privado::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: #000000;
+  pointer-events: none;
+}
+
+.espacio-privado .encabezado-privado__etiqueta {
+  margin-bottom: 6px;
+  color: var(--vi-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.espacio-privado .encabezado-privado h1 {
+  margin: 0;
+  color: var(--vi-texto);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.espacio-privado .encabezado-privado h1 span {
+  color: var(--vi-azul);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.espacio-privado .encabezado-privado__descripcion {
+  max-width: 720px;
+  margin-top: 6px;
+  color: var(--vi-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.espacio-privado .contenido__cuerpo :is(.tarjeta, .tarjeta--oscura, .tarjeta-estadistica, .tarjeta-estacion, .tarjeta-taller, .tarjeta-servicio, .tarjeta-ruta, .tarjeta-contacto, .tarjeta-salud, .fila-actividad, .banner, .banner-emergencia, .tarjeta-gestion, .grafico-tarjeta, .graficos-resumen, .tabla-usuarios, .repuesto-card, .producto-gestion-card, .asistencia-vial-card, .pagina-repuestos__intro, .pagina-asistencia-vial__intro) {
+  border: 1px solid var(--vi-borde) !important;
+  border-radius: var(--vi-radio) !important;
+  background: var(--vi-superficie) !important;
+  box-shadow: var(--vi-sombra) !important;
+  color: var(--vi-texto);
+}
+
+/* Todas las tarjetas privadas comparten la franja superior negra de 4 px. */
+.espacio-privado .contenido__cuerpo :is(
+  .tarjeta,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner,
+  .banner-emergencia,
+  .grafico-tarjeta,
+  .graficos-resumen,
+  .tabla-usuarios,
+  .repuesto-card,
+  .producto-gestion-card,
+  .asistencia-vial-card,
+  .pagina-repuestos__intro,
+  .pagina-asistencia-vial__intro,
+  .accion-rapida
+) {
+  position: relative;
+  overflow: hidden;
+}
+
+.espacio-privado .contenido__cuerpo :is(
+  .tarjeta,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner,
+  .banner-emergencia,
+  .grafico-tarjeta,
+  .graficos-resumen,
+  .tabla-usuarios,
+  .repuesto-card,
+  .producto-gestion-card,
+  .asistencia-vial-card,
+  .pagina-repuestos__intro,
+  .pagina-asistencia-vial__intro,
+  .accion-rapida
+)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: #000000 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+/* Acciones: Buscar estación, Iniciar carga, Planificar viaje e Historial. */
+.espacio-privado .acciones-rapidas .accion-rapida {
+  background: #ffffff !important;
+  color: #15191d !important;
+}
+
+.espacio-privado .acciones-rapidas .accion-rapida__etiqueta,
+.espacio-privado .acciones-rapidas .accion-rapida svg {
+  color: #15191d !important;
+}
+
+.espacio-privado .contenido__cuerpo section:has(.acciones-rapidas) {
+  margin-top: 24px !important;
+}
+
+.espacio-privado .contenido__cuerpo section:has(.fila-actividad) .encabezado-seccion {
+  margin-bottom: 16px !important;
+}
+
+.espacio-privado .contenido__cuerpo :is(h1, h2, h3, h4, .titulo-seccion, .tarjeta__titulo, .banner__titulo, .tarjeta-gestion__titulo, .tarjeta-servicio__nombre, .tarjeta-taller .tarjeta-servicio__nombre) {
+  color: var(--vi-texto) !important;
+}
+
+.espacio-privado .contenido__cuerpo :is(p, .tarjeta__subtitulo, .banner__subtitulo, .campo__etiqueta, .tarjeta-servicio__direccion, .tarjeta-gestion__detalle, .pagina-repuestos__intro p, .pagina-asistencia-vial__intro p) {
+  color: var(--vi-muted) !important;
+}
+
+.espacio-privado .contenido__cuerpo :is(.campo__entrada, .buscador__entrada, select, input, textarea) {
+  min-height: 42px;
+  border: 1px solid var(--vi-borde) !important;
+  border-radius: 9px;
+  background: #fff !important;
+  color: var(--vi-texto) !important;
+  box-shadow: none;
+}
+
+.espacio-privado .contenido__cuerpo :is(.campo__entrada, .buscador__entrada, select, input, textarea):focus {
+  border-color: var(--vi-azul) !important;
+  outline: 2px solid rgba(39, 133, 232, 0.18);
+  outline-offset: 1px;
+}
+
+.espacio-privado .contenido__cuerpo .boton--primario,
+.espacio-privado .contenido__cuerpo .boton--azul,
+.espacio-privado .contenido__cuerpo .boton--verde {
+  background: var(--vi-azul);
+  border-color: var(--vi-azul);
+  color: #fff;
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.espacio-privado .contenido__cuerpo .boton--claro,
+.espacio-privado .contenido__cuerpo .boton--secundario,
+.espacio-privado .contenido__cuerpo .boton--outline {
+  background: #fff;
+  border: 1px solid var(--vi-borde);
+  color: var(--vi-texto);
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.espacio-privado .contenido__cuerpo .boton:hover {
+  box-shadow: 0 5px 14px rgba(39, 133, 232, 0.14);
+}
+
+.espacio-privado .tabla-usuarios__fila {
+  background: #fff;
+  border-bottom-color: var(--vi-borde);
+  color: var(--vi-texto);
+}
+
+.espacio-privado .tabla-usuarios__fila--encabezado {
+  background: #f7f8f9;
+  color: var(--vi-muted);
+}
+
+.espacio-privado :is(.chip, .insignia, .tarjeta-ruta__dato) {
+  border-color: var(--vi-borde);
+  background: #fff;
+  color: var(--vi-texto);
+}
+
+.espacio-privado .chip--activo {
+  background: rgba(39, 133, 232, 0.1);
+  border-color: rgba(39, 133, 232, 0.35);
+  color: var(--vi-azul);
+  box-shadow: none;
+}
+
+/* Filtros de tipo de conector: Todos, CCS, CHAdeMO, Tipo 2 y Tesla. */
+.espacio-privado .fila-filtros .chip {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--vi-texto);
+}
+
+.espacio-privado .fila-filtros .chip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: #000000 !important;
+  pointer-events: none;
+}
+
+.espacio-privado .fila-filtros .chip--activo {
+  background: #ffffff;
+  color: var(--vi-texto);
+  border-color: var(--vi-borde);
+}
+
+/* Hover sobrio: borde negro fino y elevación leve para las tarjetas. */
+.espacio-privado .contenido__cuerpo :is(
+  .tarjeta,
+  .tarjeta-estadistica,
+  .tarjeta-estacion,
+  .tarjeta-taller,
+  .tarjeta-servicio,
+  .tarjeta-ruta,
+  .tarjeta-contacto,
+  .tarjeta-salud,
+  .fila-actividad,
+  .banner,
+  .banner-emergencia,
+  .grafico-tarjeta,
+  .graficos-resumen,
+  .tabla-usuarios,
+  .repuesto-card,
+  .producto-gestion-card,
+  .asistencia-vial-card,
+  .pagina-repuestos__intro,
+  .pagina-asistencia-vial__intro,
+  .accion-rapida
+):hover {
+  border-color: #000000 !important;
+  box-shadow: 0 8px 18px rgba(21, 25, 29, 0.1) !important;
+  transform: translateY(-2px);
+}
+
+.espacio-privado .estaciones-inicio .boton--primario:hover,
+.espacio-privado .tarjeta-estacion .boton--primario:hover {
+  background: #ffffff;
+  border-color: #000000;
+  color: #000000;
+  box-shadow: none;
+}
+
+/* Elimina el efecto de reflejo/brillo de las tarjetas. */
+.espacio-privado .contenido__cuerpo :is(
+  .tarjeta-estadistica,
+  .grafico-tarjeta,
+  .tarjeta-ruta,
+  .tarjeta-servicio,
+  .asistencia-vial-card,
+  .repuesto-card,
+  .tarjeta-gestion,
+  .producto-gestion-card
+)::after {
+  content: none !important;
+  display: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Selector "Selecciona una empresa" con el mismo lenguaje visual. */
+.espacio-privado .pagina-asistencia-vial__selector {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px;
+  border: 1px solid var(--vi-borde) !important;
+  border-radius: var(--vi-radio) !important;
+  background: #ffffff !important;
+  box-shadow: var(--vi-sombra) !important;
+  color: var(--vi-texto);
+}
+
+.espacio-privado .pagina-asistencia-vial__selector::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: #000000;
+  pointer-events: none;
+}
+
+.espacio-privado .pagina-asistencia-vial__selector:hover {
+  border-color: #000000 !important;
+  box-shadow: 0 8px 18px rgba(21, 25, 29, 0.1) !important;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 767px) {
+  .espacio-privado {
+    padding-left: 0;
+    padding-top: 64px;
+  }
+
+  .espacio-privado .barra-lateral {
+    display: none;
+  }
+
+  .espacio-privado .barra-movil {
+    display: flex;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 45;
+    height: 64px;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+    background: var(--vi-sidebar);
+    color: #fff;
+    border: 0;
+  }
+
+  .espacio-privado .barra-movil button {
+    min-width: 44px;
+    min-height: 44px;
+    color: #fff;
+  }
+
+  .espacio-privado .contenido__cuerpo {
+    padding: 16px;
+  }
+
+  .espacio-privado .encabezado-privado {
+    min-height: 0;
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .espacio-privado * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
