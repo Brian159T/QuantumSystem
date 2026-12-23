@@ -1,15 +1,15 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   logoutButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
 
-    backgroundColor: "rgba(237,230,216,0.12)",
+    backgroundColor: '#28658E',
 
     borderWidth: 0.5,
-    borderColor: "rgba(237,230,216,0.28)",
+    borderColor: '#80B9DE',
 
     borderRadius: 10,
 
@@ -20,9 +20,9 @@ export const styles = StyleSheet.create({
   },
 
   logoutText: {
-    color: "#EDE6D8",
+    color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: "500",
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
 });

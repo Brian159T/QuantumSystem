@@ -602,3 +602,16 @@ texto negro; las tarjetas, filtros y cabeceras usan franja superior negra de 4 p
 borde negro fino y se eliminó el efecto de reflejo decorativo. El chatbot conserva el RAG y el
 stream SSE; la causa verificada de la falta de conexión fue que el backend no estaba levantado
 en el puerto 4000. El Web ahora revalida el estado del chatbot al abrirlo.
+
+24. **Ondas decorativas compartidas en Mobile (diciembre de 2026)**: la forma, capas y
+degradados de la onda inferior Web se reproducen con `react-native-svg` en
+`Mobile/src/View/components/FooterWave.tsx`. `PantallaPrivadaConOnda` es el contenedor común de
+las escenas autenticadas y mantiene las ondas fuera de los `ScrollView`, con el fondo raíz debajo,
+las ondas en `zIndex: 0` y el contenido en `zIndex: 1`. Esta decisión evita que los fondos opacos
+de los `ScrollView` oculten la decoración y evita que la onda intercepte toques.
+
+La variante central usa la misma geometría azul rotada en diagonal y con opacidad controlada para
+extender la identidad visual por el fondo sin tapar cards, textos, mapas ni botones. La navegación
+inferior y el chatbot permanecen funcionales. La onda superior continúa centralizada en
+`HeaderWave`; Repuestos y Asistencia Vial se integraron a `EncabezadoPrivado` para no duplicar
+el diseño.

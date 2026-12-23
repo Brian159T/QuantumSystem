@@ -37,3 +37,25 @@ QR, reportes PDF ni Grafana Web.
 - No se instalaron dependencias nuevas.
 - Pendiente: comprobación visual manual en navegador por rol y prueba física del mapa/scroll en
   Expo Go Android.
+
+## Ondas compartidas y ajustes finales de interfaz
+
+### Mobile
+
+Las pantallas autenticadas usan `PantallaPrivadaConOnda` y `FooterWave`, componentes compartidos
+que reproducen mediante SVG las tres capas de ondas azules de la referencia Web. La onda inferior
+queda fija al borde visible, mientras una segunda instancia de la misma geometría recorre el fondo
+en diagonal con opacidad reducida. Ambas están detrás del contenido y no reciben eventos táctiles.
+
+La integración cubre Cliente, Administrador, Comerciante y Auxiliar Vial, incluidas las pantallas
+de gestión. Los `ScrollView` se mantienen desplazables y transparentes solo en su capa de fondo;
+las cards conservan sus fondos y dimensiones. Repuestos y Asistencia Vial reutilizan además
+`EncabezadoPrivado` para mostrar la misma onda superior de las demás pestañas.
+
+### Web
+
+La plataforma Web conserva el componente de ondas inferiores compartido, la onda superior de las
+interfaces privadas y la identidad azul definida en `DESIGN_ONDAS_WEB.md`. La pestaña Web de
+Repuestos dispone del encabezado compartido con onda superior y el botón `Ver ruta` de Talleres
+usa texto e icono negros. Estos ajustes son exclusivamente visuales y no cambian la navegación ni
+las funcionalidades.

@@ -327,3 +327,36 @@ Validaciones realizadas:
 - Los reflejos Mobile se condicionan exclusivamente a Cliente y Administrador.
 - TypeScript Mobile y build Web pasan correctamente. Falta validación visual manual en Expo Go.
 
+## Ondas fijas y diagonales — diciembre de 2026
+
+### Causa encontrada
+
+La primera implementación de `FooterWave` se montaba como una capa hermana del
+`Tab.Navigator`. Las pantallas reales tenían `ScrollView` y contenedores raíz con fondos opacos,
+por lo que la onda quedaba oculta detrás de la escena o no respetaba la jerarquía visual esperada.
+Además, Repuestos y Asistencia Vial no utilizaban inicialmente `EncabezadoPrivado`, por lo que no
+renderizaban `HeaderWave`.
+
+### Corrección aplicada
+
+- Se creó `PantallaPrivadaConOnda` como contenedor compartido de las pantallas autenticadas.
+- `FooterWave` conserva las curvas, capas y degradados azules de la onda Web mediante SVG.
+- La onda inferior se fija con posicionamiento absoluto y `pointerEvents="none"`; una segunda
+  instancia diagonal central usa la misma geometría con opacidad reducida.
+- Los `ScrollView` usan fondo transparente solo en la capa de contenido; las cards y componentes
+  interactivos mantienen sus fondos originales y quedan por delante.
+- Se integró el contenedor en Cliente, Administrador, Comerciante y Auxiliar Vial. Invitado y
+  autenticación permanecen excluidos.
+- Repuestos y Asistencia Vial ahora reutilizan `EncabezadoPrivado` y, por tanto, la onda superior
+  común.
+
+### Validación
+
+- TypeScript Mobile: correcto.
+- ESLint de los componentes modificados: 0 errores; permanecen advertencias previas no relacionadas.
+- Prettier de los componentes compartidos: correcto.
+- `git diff --check`: correcto.
+- No fue posible completar una comprobación visual en un teléfono o emulador desde este entorno;
+  Expo/Metro pudo iniciar, pero no había emulador ni navegador disponible para verificar el scroll
+  físicamente.
+

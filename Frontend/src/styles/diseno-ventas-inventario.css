@@ -24,6 +24,8 @@
   color-scheme: light;
   min-height: 100dvh;
   padding-left: 270px;
+  position: relative;
+  isolation: isolate;
 }
 
 body:has(#root .espacio-privado) {
@@ -32,7 +34,24 @@ body:has(#root .espacio-privado) {
 
 .espacio-privado .contenido,
 .espacio-privado .contenido__cuerpo {
-  background: var(--vi-fondo) !important;
+  background: transparent !important;
+}
+
+.espacio-privado .contenido {
+  position: relative;
+  z-index: 1;
+}
+
+.espacio-privado .ondas-inferiores {
+  position: fixed;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 220px;
+  background: url('../assets/wave-footer.svg') center bottom / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 .espacio-privado .contenido__cuerpo {
@@ -134,10 +153,29 @@ body:has(#root .espacio-privado) {
 }
 
 .espacio-privado .barra-lateral__cuenta {
+  position: relative;
+  isolation: isolate;
   margin-top: auto;
   padding: 20px 8px 0;
   border-top: 1px solid rgba(232, 239, 243, 0.16);
   color: #e8eff3;
+}
+
+.espacio-privado .barra-lateral__cuenta::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: -72px;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  background: url('../assets/wave-sidebar.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.espacio-privado .barra-lateral__cuenta > * {
+  position: relative;
+  z-index: 1;
 }
 
 .espacio-privado .barra-lateral__cuenta .saludo__nombre,
@@ -218,6 +256,21 @@ body:has(#root .espacio-privado) {
   height: 4px;
   background: #000000;
   pointer-events: none;
+}
+
+.espacio-privado .encabezado-privado::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: 65%;
+  background: url('../assets/wave-header.svg') right top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.espacio-privado .encabezado-privado__texto {
+  position: relative;
+  z-index: 2;
 }
 
 .espacio-privado .encabezado-privado__etiqueta {
@@ -553,6 +606,15 @@ body:has(#root .espacio-privado) {
     min-height: 0;
     padding: 18px;
   }
+
+  .espacio-privado .encabezado-privado::after {
+    width: 75%;
+  }
+
+  .espacio-privado .ondas-inferiores {
+    height: 150px;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

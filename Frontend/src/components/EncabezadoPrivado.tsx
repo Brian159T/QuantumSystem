@@ -9,6 +9,7 @@ const CONTENIDO: Record<string, { titulo: string; acento: string; descripcion: s
   inicio: { titulo: 'Tu mundo, en', acento: 'movimiento.', descripcion: 'Tu vehículo, tus estaciones y tu próximo recorrido. Todo en un mismo lugar.' },
   estaciones: { titulo: 'Conecta con tu', acento: 'camino.', descripcion: 'Explora las estaciones de carga y encuentra la ruta para seguir avanzando.' },
   talleres: { titulo: 'Talleres y', acento: 'tiendas.', descripcion: 'Encuentra talleres autorizados y tiendas de repuestos para continuar tu recorrido.' },
+  repuestos: { titulo: 'Todo lo que', acento: 'necesitas.', descripcion: 'Encuentra repuestos y accesorios para mantener tu vehículo eléctrico siempre listo.' },
   emergencias: { titulo: 'Asistencia a tu', acento: 'alcance.', descripcion: 'Accede a los contactos y las opciones de asistencia en el camino.' },
   panel: { titulo: 'Una visión.', acento: 'Todo Quantum.', descripcion: 'Consulta los indicadores y accede a la gestión de la plataforma.' },
   usuarios: { titulo: 'Personas que nos', acento: 'conectan.', descripcion: 'Busca, crea y administra las cuentas y sus roles desde un mismo espacio.' },

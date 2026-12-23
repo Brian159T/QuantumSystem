@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import BotonAnimado from '../../components/BotonAnimado';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import Saludo from '../../components/Saludo';
 import EstacionesService, { EstacionCarga } from '../../../Model/EstacionesService';
 import TalleresService, { Taller } from '../../../Model/TalleresService';
@@ -159,7 +160,7 @@ export default function InicioScreen_usuario_vehiculo() {
     [talleres, ubicacion]
   );
   return (
-    <View style={styles.root}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
@@ -167,7 +168,7 @@ export default function InicioScreen_usuario_vehiculo() {
         </View>
       </View>
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: 'transparent' }]}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
         <EncabezadoPrivado
@@ -238,6 +239,6 @@ export default function InicioScreen_usuario_vehiculo() {
           )}
         </View>
       </ScrollView>
-    </View>
+    </PantallaPrivadaConOnda>
   );
 }

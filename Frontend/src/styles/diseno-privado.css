@@ -710,7 +710,8 @@ body:has(#root .aplicacion--cliente) { background: #070f0f; }
 .aplicacion--cliente .tarjeta-taller .tarjeta-servicio__icono { background: rgba(255,255,255,.35) !important; color: #1c1c1c !important; }
 .aplicacion--cliente .tarjeta-taller .insignia { background: rgba(255,255,255,.35) !important; border-color: #1c1c1c !important; color: #1c1c1c !important; }
 .aplicacion--cliente .tarjeta-taller .chip { background: rgba(255,255,255,.35); border-color: #1c1c1c; color: #1c1c1c; }
-.aplicacion--cliente .tarjeta-taller .boton--azul { background: #fff; border: 1px solid #000; color: #1c1c1c; }
+.aplicacion--cliente .tarjeta-taller .boton--azul { background: #fff; border: 1px solid #000; color: #000; }
+.aplicacion--cliente .tarjeta-taller .boton--azul svg { color: #000; }
 .aplicacion--cliente .tarjeta-taller .boton--azul:hover { background: #e8efe8; border-color: #000; }
 
 /* Cliente: Inicio — mismas tarjetas rellenas y texto negro. */

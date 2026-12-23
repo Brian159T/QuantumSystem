@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ReporteGraficoNativo from '../../components/ReporteGraficoNativo';
 import ReflectionCard from '../../components/ReflectionCard';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import {
   obtenerReporteGraficos,
   type ReporteGraficos,
@@ -86,9 +87,9 @@ export default function ReportesAdministradorScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: 'transparent' }]}
         contentContainerStyle={styles.contenido}
         showsVerticalScrollIndicator={false}>
         <EncabezadoPrivado
@@ -130,6 +131,6 @@ export default function ReportesAdministradorScreen() {
           <Text style={styles.estado}>Datos actualizados desde el backend.</Text>
         )}
       </ScrollView>
-    </View>
+    </PantallaPrivadaConOnda>
   );
 }

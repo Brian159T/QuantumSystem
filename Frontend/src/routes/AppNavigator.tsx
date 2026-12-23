@@ -146,6 +146,8 @@ function Aplicacion() {
         </div>
       </main>
 
+      {!esInvitado && <div className="ondas-inferiores" aria-hidden="true" />}
+
       {esInvitado && <footer className="pie-sitio">
         <div className="pie-sitio__columna pie-sitio__bloque-marca">
           <span className="pie-sitio__logo">

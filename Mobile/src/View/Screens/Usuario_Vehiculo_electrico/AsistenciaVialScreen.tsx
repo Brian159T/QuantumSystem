@@ -7,6 +7,8 @@ import {
 } from '../../../Model/AsistenciasVialesService';
 import { imagenDeAsistencia } from '../../../Utils/imagenesCatalogo';
 import ReflectionCard from '../../components/ReflectionCard';
+import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 export default function AsistenciaVialScreen() {
@@ -23,12 +25,14 @@ export default function AsistenciaVialScreen() {
   }, []);
   const empresas = [...new Set(servicios.map((servicio) => servicio.Nombre_Empresa))];
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
-      <Text style={styles.ceja}>QUANTUM CARE</Text>
-      <Text style={styles.titulo}>Asistencia Vial</Text>
-      <Text style={styles.descripcion}>
-        Servicios disponibles para ayudarte cuando más lo necesites.
-      </Text>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
+      <ScrollView
+        style={[styles.root, { backgroundColor: 'transparent' }]}
+        contentContainerStyle={styles.contenido}>
+      <EncabezadoPrivado
+        titulo="Asistencia Vial"
+        descripcion="Servicios disponibles para ayudarte cuando más lo necesites."
+      />
       {cargando && <ActivityIndicator color="#2fb676" style={styles.carga} />}
       {!!error && <Text style={styles.error}>{error}</Text>}
       {!cargando && !servicios.length && !error && (
@@ -42,7 +46,11 @@ export default function AsistenciaVialScreen() {
           {servicios
             .filter((servicio) => servicio.Nombre_Empresa === empresa)
             .map((servicio) => (
-              <ReflectionCard style={styles.card} key={servicio.id_asistencia_vial} enableReflection={enableReflection} imageGlow>
+              <ReflectionCard
+                style={styles.card}
+                key={servicio.id_asistencia_vial}
+                enableReflection={enableReflection}
+                imageGlow>
                 {imagenDeAsistencia(servicio) ? (
                   <Image
                     source={imagenDeAsistencia(servicio)}
@@ -62,22 +70,30 @@ export default function AsistenciaVialScreen() {
             ))}
         </View>
       ))}
-    </ScrollView>
+      </ScrollView>
+    </PantallaPrivadaConOnda>
   );
 }
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1c1c1c' },
+  root: { flex: 1, backgroundColor: '#EAF1F8' },
   contenido: { padding: 20, paddingTop: 42, paddingBottom: 125 },
-  ceja: { color: '#2fb676', fontWeight: '800', letterSpacing: 1.5 },
-  titulo: { fontSize: 27, fontWeight: '800', color: '#EDE6D8', marginTop: 5 },
-  descripcion: { color: '#e5e7eb', marginTop: 7, lineHeight: 20 },
+  ceja: { color: '#28658E', fontWeight: '800', letterSpacing: 1.5 },
+  titulo: { fontSize: 27, fontWeight: '800', color: '#102333', marginTop: 5 },
+  descripcion: { color: '#52677A', marginTop: 7, lineHeight: 20 },
   carga: { margin: 28 },
   error: { color: '#b42318', marginTop: 16 },
   vacio: { color: '#53645d', textAlign: 'center', marginTop: 30 },
-  empresa: { color: '#EDE6D8', fontSize: 18, fontWeight: '800', marginTop: 26, marginBottom: 10 },
-  card: { backgroundColor: '#ffffff', borderRadius: 14, padding: 14, marginBottom: 12 },
+  empresa: { color: '#102333', fontSize: 18, fontWeight: '800', marginTop: 26, marginBottom: 10 },
+  card: {
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    padding: 14,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#DCE5EF',
+  },
   imagen: { height: 145, width: '100%', borderRadius: 10, marginBottom: 10 },
   nombre: { color: '#000000', fontSize: 16, fontWeight: '800' },
-  precio: { color: '#2fb676', fontWeight: '800', marginTop: 7 },
+  precio: { color: '#16803D', fontWeight: '800', marginTop: 7 },
   contacto: { color: '#454545', marginTop: 8 },
 });

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import http from '../../../Config/http';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 type Usuario = { id_usuario: number; nombre_usuario: string; correo: string; id_rol: number };
 type Rol = { id_rol: number; Nombre: string };
 const nombreRol = (rol: any) => String(rol?.Nombre || rol?.nombre || rol || '');
@@ -79,7 +80,10 @@ export default function InterfazAdministradorUsuarios() {
       },
     ]);
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#1c1c1c' }}>
+      <ScrollView
+        style={[styles.root, { backgroundColor: 'transparent' }]}
+        contentContainerStyle={styles.contenido}>
       <Text style={styles.ceja}>PANEL DE CONTROL</Text>
       <Text style={styles.titulo}>Usuarios</Text>
       <Text style={styles.descripcion}>Administra cuentas y roles desde la API protegida.</Text>
@@ -164,7 +168,8 @@ export default function InterfazAdministradorUsuarios() {
           ListEmptyComponent={<Text style={styles.vacio}>No hay usuarios para mostrar.</Text>}
         />
       )}
-    </ScrollView>
+      </ScrollView>
+    </PantallaPrivadaConOnda>
   );
 }
 const styles = StyleSheet.create({

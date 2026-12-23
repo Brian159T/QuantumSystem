@@ -1,5 +1,6 @@
 import BotonAnimado from '../../components/BotonAnimado';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import { ScrollView, Text, View, StatusBar } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -122,7 +123,7 @@ const Interfaz_Administrador_Inicio = () => {
       .catch(() => undefined);
   }, []);
   return (
-    <View style={styles.root}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
 
       <View style={styles.header}>
@@ -132,7 +133,7 @@ const Interfaz_Administrador_Inicio = () => {
       </View>
 
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: 'transparent' }]}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
         <EncabezadoPrivado
@@ -268,7 +269,7 @@ const Interfaz_Administrador_Inicio = () => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </PantallaPrivadaConOnda>
   );
 };
 

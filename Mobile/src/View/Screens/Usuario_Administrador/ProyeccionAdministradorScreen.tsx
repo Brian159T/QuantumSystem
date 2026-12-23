@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import http from '../../../Config/http';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 type Resultado = {
   horizonteDias: 7 | 30;
   pendiente: number;
@@ -30,7 +31,10 @@ export default function ProyeccionAdministradorScreen() {
       .finally(() => setCargando(false));
   }, [dias]);
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
+      <ScrollView
+        style={[styles.root, { backgroundColor: 'transparent' }]}
+        contentContainerStyle={styles.contenido}>
       <Text style={styles.ceja}>PLANIFICACIÓN</Text>
       <Text style={styles.titulo}>Proyección de reservas</Text>
       <Text style={styles.descripcion}>
@@ -56,18 +60,25 @@ export default function ProyeccionAdministradorScreen() {
           </Text>
         </>
       )}
-    </ScrollView>
+      </ScrollView>
+    </PantallaPrivadaConOnda>
   );
 }
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1c1c1c' },
+  root: { flex: 1, backgroundColor: '#EAF1F8' },
   contenido: { padding: 20, paddingTop: 42, paddingBottom: 125 },
-  ceja: { color: '#2fb676', fontWeight: '800', letterSpacing: 1.5 },
-  titulo: { fontSize: 27, fontWeight: '800', color: '#EDE6D8', marginTop: 5 },
-  descripcion: { color: '#e5e7eb', marginTop: 7 },
+  ceja: { color: '#28658E', fontWeight: '800', letterSpacing: 1.5 },
+  titulo: { fontSize: 27, fontWeight: '800', color: '#102333', marginTop: 5 },
+  descripcion: { color: '#52677A', marginTop: 7 },
   controles: { flexDirection: 'row', gap: 10, marginVertical: 20 },
-  chip: { padding: 12, borderRadius: 9, backgroundColor: '#273531' },
-  activo: { backgroundColor: '#9db69d' },
+  chip: {
+    padding: 12,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DCE5EF',
+  },
+  activo: { backgroundColor: '#172B36' },
   grafico: {
     width: '100%',
     height: 250,
@@ -75,6 +86,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#edf7f5',
     borderRadius: 12,
   },
-  interpretacion: { color: '#e5e7eb', marginTop: 14, lineHeight: 20 },
+  interpretacion: { color: '#52677A', marginTop: 14, lineHeight: 20 },
   error: { color: '#b42318', marginTop: 15 },
 });

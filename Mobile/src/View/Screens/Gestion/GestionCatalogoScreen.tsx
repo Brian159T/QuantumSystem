@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../../ViewModel/AuthViewModel';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import {
   actualizarProducto,
   crearProducto,
@@ -236,12 +237,15 @@ export default function GestionCatalogoScreen({ asistencia = false }: { asistenc
     ]);
   if (!autorizado)
     return (
-      <View style={styles.root}>
+      <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
         <Text style={styles.denegado}>No tienes permiso para gestionar este catálogo.</Text>
-      </View>
+      </PantallaPrivadaConOnda>
     );
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
+      <ScrollView
+        style={[styles.root, { backgroundColor: 'transparent' }]}
+        contentContainerStyle={styles.contenido}>
       <Text style={styles.ceja}>GESTIÓN PRIVADA</Text>
       <Text style={styles.titulo}>
         {asistencia ? 'Gestión de Asistencia Vial' : 'Gestión de Repuestos'}
@@ -342,7 +346,7 @@ export default function GestionCatalogoScreen({ asistencia = false }: { asistenc
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Text style={styles.subtitulo}>{asistencia ? 'Mis servicios' : 'Mis repuestos'}</Text>
       {cargando ? (
-        <ActivityIndicator color="#2fb676" />
+        <ActivityIndicator color="#28658E" />
       ) : (
         (asistencia ? asistencias : productos).map((item: any) => (
           <View style={styles.item} key={item.id_asistencia_vial || item.id_Productos}>
@@ -361,7 +365,7 @@ export default function GestionCatalogoScreen({ asistencia = false }: { asistenc
               </Text>
             </View>
             <Pressable onPress={() => (asistencia ? editarAsistencia(item) : editarProducto(item))}>
-              <MaterialCommunityIcons name="pencil-outline" size={22} color="#1c1c1c" />
+              <MaterialCommunityIcons name="pencil-outline" size={22} color="#172B36" />
             </Pressable>
             <Pressable
               onPress={() => borrar(asistencia ? item.id_asistencia_vial : item.id_Productos)}>
@@ -370,23 +374,38 @@ export default function GestionCatalogoScreen({ asistencia = false }: { asistenc
           </View>
         ))
       )}
-    </ScrollView>
+      </ScrollView>
+    </PantallaPrivadaConOnda>
   );
 }
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1c1c1c' },
+  root: { flex: 1, backgroundColor: '#EAF1F8' },
   contenido: { padding: 20, paddingTop: 42, paddingBottom: 125 },
-  ceja: { color: '#2fb676', fontWeight: '800', letterSpacing: 1.5 },
-  titulo: { fontSize: 27, fontWeight: '800', color: '#EDE6D8', marginTop: 5 },
-  descripcion: { color: '#e5e7eb', marginTop: 7 },
-  form: { backgroundColor: '#273531', borderRadius: 14, padding: 15, marginTop: 20 },
+  ceja: { color: '#28658E', fontWeight: '800', letterSpacing: 1.5 },
+  titulo: { fontSize: 27, fontWeight: '800', color: '#102333', marginTop: 5 },
+  descripcion: { color: '#52677A', marginTop: 7 },
+  form: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 15,
+    marginTop: 20,
+    borderWidth: 1,
+    borderColor: '#DCE5EF',
+  },
   campo: { marginBottom: 12 },
-  etiqueta: { color: '#e5e7eb', fontWeight: '700', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#9DB69D', borderRadius: 9, padding: 11, color: '#EDE6D8' },
+  etiqueta: { color: '#52677A', fontWeight: '700', marginBottom: 6 },
+  input: {
+    borderWidth: 1,
+    borderColor: '#DCE5EF',
+    borderRadius: 12,
+    padding: 11,
+    color: '#102333',
+    backgroundColor: '#F4F7FB',
+  },
   selector: {
     minHeight: 44,
     borderWidth: 1,
-    borderColor: '#9DB69D',
+    borderColor: '#DCE5EF',
     borderRadius: 9,
     padding: 11,
     flexDirection: 'row',
@@ -402,7 +421,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#d4ddd8',
   },
   boton: {
-    backgroundColor: '#2fb676',
+    backgroundColor: '#172B36',
     borderRadius: 9,
     padding: 13,
     alignItems: 'center',
@@ -411,9 +430,9 @@ const styles = StyleSheet.create({
   botonTexto: { color: '#fff', fontWeight: '800' },
   cancelar: { color: '#53645d', textAlign: 'center', marginTop: 12 },
   error: { color: '#b42318', marginTop: 14 },
-  subtitulo: { fontSize: 20, fontWeight: '800', color: '#EDE6D8', marginTop: 25, marginBottom: 10 },
+  subtitulo: { fontSize: 20, fontWeight: '800', color: '#102333', marginTop: 25, marginBottom: 10 },
   item: {
-    backgroundColor: '#273531',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     padding: 14,
     marginBottom: 10,
@@ -421,8 +440,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
   },
-  itemNombre: { fontWeight: '800', color: '#EDE6D8' },
-  itemDetalle: { color: '#e5e7eb', marginTop: 3 },
-  itemPrecio: { color: '#2fb676', fontWeight: '800', marginTop: 5 },
+  itemNombre: { fontWeight: '800', color: '#102333' },
+  itemDetalle: { color: '#52677A', marginTop: 3 },
+  itemPrecio: { color: '#16803D', fontWeight: '800', marginTop: 5 },
   denegado: { margin: 30, color: '#b42318', fontWeight: '700' },
 });

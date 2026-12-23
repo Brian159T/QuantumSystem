@@ -1,9 +1,9 @@
-import BotonAnimado from './BotonAnimado'
-import React from "react";
-import { Text } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useAuth } from "../../ViewModel/AuthViewModel";
-import { styles } from "../../styles/LogoutButton.styles";
+import BotonAnimado from './BotonAnimado';
+import React from 'react';
+import { Text } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAuth } from '../../ViewModel/AuthViewModel';
+import { styles } from '../../styles/LogoutButton.styles';
 
 const LogoutButton = () => {
   const { logout } = useAuth();
@@ -13,20 +13,10 @@ const LogoutButton = () => {
   };
 
   return (
-    <BotonAnimado
-      style={styles.logoutButton}
-      onPress={handleLogout}
-      activeOpacity={0.8}
-    >
-      <MaterialCommunityIcons
-        name="logout"
-        size={16}
-        color="#EDE6D8"
-      />
+    <BotonAnimado style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.8}>
+      <MaterialCommunityIcons name="logout" size={16} color="#FFFFFF" />
 
-      <Text style={styles.logoutText}>
-        Cerrar sesión
-      </Text>
+      <Text style={styles.logoutText}>Cerrar sesión</Text>
     </BotonAnimado>
   );
 };

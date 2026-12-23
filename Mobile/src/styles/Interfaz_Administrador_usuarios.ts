@@ -1,15 +1,15 @@
 import { StyleSheet } from 'react-native';
-export const GREEN = '#2fb676';
-export const BLUE = '#4D9FFF';
+export const GREEN = '#16803D';
+export const BLUE = '#28658E';
 export const ORANGE = '#f39c12';
 export const RED = '#e74c3c';
 export const PURPLE = '#a78bfa';
-export const BG = '#1c1c1c';
-export const WHITE = '#EDE6D8';
-export const OFF_WHITE = '#1c1c1c';
-export const SUBTLE = '#e8edf8';
-export const TEXT_DARK = '#EDE6D8';
-export const TEXT_MID = '#e5e7eb';
+export const BG = '#172B36';
+export const WHITE = '#FFFFFF';
+export const OFF_WHITE = '#EAF1F8';
+export const SUBTLE = '#DCE5EF';
+export const TEXT_DARK = '#102333';
+export const TEXT_MID = '#52677A';
 export const styles = StyleSheet.create({
   root: {
     flex: 1,

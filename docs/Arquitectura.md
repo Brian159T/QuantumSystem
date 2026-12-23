@@ -654,6 +654,31 @@ descarga PNG del QR todavía no funciona de forma confirmada en Expo Go; y el in
 Google todavía no funciona en Mobile. Estas integraciones existen en el código, pero requieren
 validación de red/permisos/configuración en un dispositivo real.
 
+## Actualización visual — ondas Mobile y consistencia de interfaces (diciembre de 2026)
+
+La decoración de ondas de las interfaces privadas de Mobile se centraliza en:
+
+- `Mobile/src/View/components/FooterWave.tsx`: reproduce con `react-native-svg` las tres capas,
+  curvas y degradados del recurso web `wave-footer.svg`. La misma pieza admite la onda inferior
+  fija y una composición diagonal central de baja opacidad.
+- `Mobile/src/View/components/PantallaPrivadaConOnda.tsx`: crea la jerarquía de capas de cada
+  pantalla autenticada: fondo actual, ondas absolutas (`bottom: 0`, `pointerEvents="none"`) y
+  contenido por encima (`zIndex: 1`).
+- `Mobile/src/View/components/HeaderWave.tsx` y `EncabezadoPrivado.tsx`: mantienen la onda
+  superior compartida. `RepuestosScreen.tsx` y `AsistenciaVialScreen.tsx` usan ahora el mismo
+  encabezado que las demás pestañas.
+
+La onda inferior ya no se monta como hermana global del `Tab.Navigator`, porque los fondos opacos
+de los `ScrollView` la ocultaban o podían superponerla a la escena. Las pantallas privadas usan
+ahora un fondo raíz y `ScrollView` transparente; las cards, mapas, textos y controles conservan
+fondos opacos y quedan por delante de las ondas. El `Tab.Navigator` y el chatbot mantienen sus
+capas e interacción.
+
+La integración cubre las pantallas autenticadas de Cliente, Administrador, Comerciante y Auxiliar
+Vial, incluidas las pantallas de gestión de repuestos/asistencia. El usuario Invitado y las
+pantallas de autenticación no reciben estas ondas. No se modificaron Backend, PostgreSQL ni la
+navegación funcional.
+
 ## Funciones agregadas: QR y proyeccion
 
 ### Reserva web con QR

@@ -1,5 +1,6 @@
 import BotonAnimado from '../../components/BotonAnimado'
 import EncabezadoPrivado from '../../components/EncabezadoPrivado'
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda'
 import {
   ScrollView,
   Text,
@@ -57,7 +58,7 @@ const EmergenciasScreen_usuario_vehiculo = () => {
   }
 
   return (
-    <View style={styles.root}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: OFF_WHITE }}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
 
       {/* ── HEADER FIJO ── */}
@@ -70,7 +71,7 @@ const EmergenciasScreen_usuario_vehiculo = () => {
       </View>
 
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: 'transparent' }]}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -206,7 +207,7 @@ const EmergenciasScreen_usuario_vehiculo = () => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </PantallaPrivadaConOnda>
   )
 }
 

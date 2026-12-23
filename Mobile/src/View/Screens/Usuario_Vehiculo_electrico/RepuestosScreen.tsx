@@ -17,6 +17,8 @@ import {
 } from '../../../Model/ProductosService';
 import { imagenDeProducto } from '../../../Utils/imagenesCatalogo';
 import ReflectionCard from '../../components/ReflectionCard';
+import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import { useAuth } from '../../../ViewModel/AuthViewModel';
 
 const TODAS = '__todas__';
@@ -36,9 +38,9 @@ function Selector({
   return (
     <>
       <Pressable style={styles.selector} onPress={() => setAbierto(true)}>
-        <MaterialCommunityIcons name="store-outline" size={20} color="#1c1c1c" />
+        <MaterialCommunityIcons name="store-outline" size={20} color="#172B36" />
         <Text style={styles.selectorTexto}>{valor === TODAS ? 'Todas las tiendas' : valor}</Text>
-        <MaterialCommunityIcons name="chevron-down" size={20} color="#1c1c1c" />
+        <MaterialCommunityIcons name="chevron-down" size={20} color="#172B36" />
       </Pressable>
       <Modal
         transparent
@@ -108,15 +110,17 @@ export default function RepuestosScreen() {
     [productos]
   );
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.contenido}>
-      <Text style={styles.ceja}>QUANTUM CARE</Text>
-      <Text style={styles.titulo}>Catálogo de repuestos</Text>
-      <Text style={styles.descripcion}>
-        Componentes y accesorios para mantener tu vehículo eléctrico siempre listo.
-      </Text>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
+      <ScrollView
+        style={[styles.root, { backgroundColor: 'transparent' }]}
+        contentContainerStyle={styles.contenido}>
+      <EncabezadoPrivado
+        titulo="Catálogo de repuestos"
+        descripcion="Componentes y accesorios para mantener tu vehículo eléctrico siempre listo."
+      />
       <Text style={styles.etiqueta}>Selecciona una tienda</Text>
       <Selector opciones={tiendas} valor={seleccion} cambiar={setSeleccion} />
-      {cargando && <ActivityIndicator color="#2fb676" style={styles.carga} />}
+      {cargando && <ActivityIndicator color="#28658E" style={styles.carga} />}
       {!!error && <Text style={styles.error}>{error}</Text>}
       {!cargando && !error && !productos.length && (
         <Text style={styles.vacio}>No hay ofertas disponibles en las tiendas.</Text>
@@ -126,7 +130,11 @@ export default function RepuestosScreen() {
           <Text style={styles.categoria}>{categoria}</Text>
           <View style={styles.grid}>
             {lista.map((producto) => (
-              <ReflectionCard key={producto.id_Productos} enableReflection={enableReflection} style={styles.card} imageGlow>
+              <ReflectionCard
+                key={producto.id_Productos}
+                enableReflection={enableReflection}
+                style={styles.card}
+                imageGlow>
                 {imagenDeProducto(producto) ? (
                   <Image
                     source={imagenDeProducto(producto)}
@@ -146,19 +154,20 @@ export default function RepuestosScreen() {
           </View>
         </View>
       ))}
-    </ScrollView>
+      </ScrollView>
+    </PantallaPrivadaConOnda>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1c1c1c' },
+  root: { flex: 1, backgroundColor: '#EAF1F8' },
   contenido: { padding: 20, paddingTop: 42, paddingBottom: 125 },
-  ceja: { color: '#2fb676', fontWeight: '800', letterSpacing: 1.5 },
-  titulo: { fontSize: 27, fontWeight: '800', color: '#EDE6D8', marginTop: 5 },
-  descripcion: { color: '#e5e7eb', marginTop: 7, lineHeight: 20 },
-  etiqueta: { fontWeight: '700', color: '#EDE6D8', marginTop: 22, marginBottom: 7 },
+  ceja: { color: '#28658E', fontWeight: '800', letterSpacing: 1.5 },
+  titulo: { fontSize: 27, fontWeight: '800', color: '#102333', marginTop: 5 },
+  descripcion: { color: '#000000', marginTop: 7, lineHeight: 20 },
+  etiqueta: { fontWeight: '700', color: '#102333', marginTop: 22, marginBottom: 7 },
   selector: {
-    backgroundColor: '#273531',
+    backgroundColor: '#FFFFFF',
     minHeight: 50,
     borderRadius: 12,
     paddingHorizontal: 14,
@@ -166,7 +175,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  selectorTexto: { flex: 1, color: '#EDE6D8' },
+  selectorTexto: { flex: 1, color: '#102333' },
   overlay: { flex: 1, backgroundColor: '#0006', justifyContent: 'center', padding: 25 },
   lista: { backgroundColor: '#fff', borderRadius: 14, overflow: 'hidden' },
   opcion: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ddd' },
@@ -174,24 +183,25 @@ const styles = StyleSheet.create({
   carga: { margin: 28 },
   error: { color: '#b42318', marginTop: 16 },
   vacio: { color: '#e5e7eb', textAlign: 'center', marginTop: 30 },
-  categoria: { fontSize: 18, fontWeight: '800', color: '#EDE6D8', marginTop: 25, marginBottom: 10 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  categoria: { fontSize: 18, fontWeight: '800', color: '#102333', marginTop: 25, marginBottom: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   card: {
-    width: '47.5%',
+    width: '48%',
     backgroundColor: '#ffffff',
-    borderRadius: 14,
-    padding: 10,
-    marginBottom: 2,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 6,
+    minHeight: 238,
   },
-  imagen: { width: '100%', height: 105 },
+  imagen: { width: '100%', height: 130 },
   imagenVacia: {
-    height: 105,
+    height: 130,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#f3f5f4',
     borderRadius: 10,
   },
   nombre: { color: '#000000', fontWeight: '700', marginTop: 8, minHeight: 38 },
-  precio: { color: '#2fb676', fontWeight: '800', marginTop: 5 },
+  precio: { color: '#16803D', fontWeight: '800', marginTop: 5 },
   tienda: { color: '#454545', fontSize: 11, marginTop: 5 },
 });

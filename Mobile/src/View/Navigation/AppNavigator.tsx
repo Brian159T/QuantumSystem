@@ -24,6 +24,7 @@ import ReportesAdministradorScreen from '../Screens/Usuario_Administrador/Report
 import ProyeccionAdministradorScreen from '../Screens/Usuario_Administrador/ProyeccionAdministradorScreen';
 
 import { AuthProvider, useAuth } from '../../ViewModel/AuthViewModel';
+import { MOBILE_THEME } from '../../styles/mobileTheme';
 
 const Tab = createBottomTabNavigator();
 
@@ -34,22 +35,29 @@ function Tabs() {
 
   return (
     <View style={{ flex: 1 }}>
-      {!esInvitado && <View style={{ position: 'absolute', top: insets.top + 8, right: 14, zIndex: 50 }}><LogoutButton /></View>}
+      {!esInvitado && (
+        <View style={{ position: 'absolute', top: insets.top + 8, right: 14, zIndex: 50 }}>
+          <LogoutButton />
+        </View>
+      )}
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: esInvitado ? '#ffffff' : '#1c1c1c',
-          tabBarInactiveTintColor: esInvitado ? '#ffffff' : '#4d4d4d',
+          tabBarActiveTintColor: esInvitado ? '#ffffff' : MOBILE_THEME.primary,
+          tabBarInactiveTintColor: esInvitado ? '#ffffff' : MOBILE_THEME.muted,
           tabBarStyle: {
             position: 'absolute',
             bottom: insets.bottom + 10,
             left: 15,
             right: 15,
-            backgroundColor: esInvitado ? '#000000' : '#F2F2F2',
+            backgroundColor: esInvitado ? '#000000' : MOBILE_THEME.surface,
+            borderColor: esInvitado ? '#000000' : MOBILE_THEME.border,
+            borderWidth: esInvitado ? 0 : 1,
             borderRadius: 20,
             height: 75,
             borderTopWidth: 0,
             elevation: 12,
+            zIndex: 2,
             paddingBottom: 10,
             paddingTop: 8,
           },

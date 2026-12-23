@@ -1,5 +1,6 @@
 import BotonAnimado from '../../components/BotonAnimado';
 import EncabezadoPrivado from '../../components/EncabezadoPrivado';
+import PantallaPrivadaConOnda from '../../components/PantallaPrivadaConOnda';
 import {
   ScrollView,
   Text,
@@ -314,7 +315,7 @@ const TalleresScreen_usuario_vehiculo = ({
   // ===================================================
 
   return (
-    <View style={styles.root}>
+    <PantallaPrivadaConOnda style={{ backgroundColor: '#EAF1F8' }}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
 
       {/* HEADER */}
@@ -328,7 +329,7 @@ const TalleresScreen_usuario_vehiculo = ({
       </View>
 
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: 'transparent' }]}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
         <EncabezadoPrivado
@@ -634,7 +635,7 @@ const TalleresScreen_usuario_vehiculo = ({
           )}
         </View>
       </ScrollView>
-    </View>
+    </PantallaPrivadaConOnda>
   );
 };
 
